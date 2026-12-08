@@ -91,7 +91,7 @@ export function Logo({ to = '/' }: { to?: string }) {
       <span style={{ width: 38, height: 38, borderRadius: 12, background: 'linear-gradient(135deg,var(--olive-700),var(--olive-500))', color: '#fff', display: 'grid', placeItems: 'center' }}>
         <PawIcon size={22} />
       </span>
-      HUELLA
+      Huellita.ar
     </Link>
   );
 }
