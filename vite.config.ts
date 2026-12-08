@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 
 // GitHub Pages con dominio propio: la app se sirve desde la raíz del dominio.
 export default defineConfig({
-  base: '/',
+  base: '/huellitas/',
   plugins: [react()],
   build: { sourcemap: false },
   test: {
