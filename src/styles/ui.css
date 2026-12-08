@@ -6,7 +6,7 @@ a { color: var(--olive-800); }
 img { max-width: 100%; }
 :focus-visible { outline: 3px solid var(--olive-500); outline-offset: 2px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+.container { width: 100%; max-width: 1200px; margin: 0 auto; }
 .muted { color: var(--muted); }
 .stack { display: flex; flex-direction: column; gap: 16px; }
 .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
