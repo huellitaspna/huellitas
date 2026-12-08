@@ -1,0 +1,74 @@
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: var(--font); color: var(--ink); background: var(--sage-50); line-height: 1.5; }
+h1, h2, h3 { line-height: 1.15; letter-spacing: -0.01em; }
+a { color: var(--olive-800); }
+img { max-width: 100%; }
+:focus-visible { outline: 3px solid var(--olive-500); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+.muted { color: var(--muted); }
+.stack { display: flex; flex-direction: column; gap: 16px; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+
+/* Botones */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 0 24px; border-radius: 999px; border: 1.5px solid transparent;
+  font: 700 16px var(--font); text-decoration: none; cursor: pointer; transition: transform .1s, box-shadow .15s, opacity .15s;
+}
+.btn:hover:not(:disabled) { box-shadow: var(--shadow); }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+.btn-primary { background: var(--grad-primary); color: #fff; }
+.btn-dark { background: var(--olive-900); color: #fff; }
+.btn-secondary { background: #fff; color: var(--olive-900); border-color: var(--border-strong); }
+.btn-ghost { background: transparent; color: var(--olive-800); }
+.btn-danger { background: #fff; color: var(--danger); border-color: var(--danger); }
+.btn-danger-solid { background: var(--danger); color: #fff; }
+.btn-sm { min-height: 40px; padding: 0 16px; font-size: 14px; }
+.btn-block { width: 100%; }
+
+/* Tarjetas y chips */
+.card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px;
+  background: #fff; border: 1px solid var(--border); font-size: 14px; font-weight: 600; color: var(--olive-900);
+}
+.badge { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: .04em; }
+.badge-active { background: var(--ok-bg); color: var(--olive-900); }
+.badge-lost { background: var(--danger-bg); color: #8a2e07; }
+.badge-found { background: #dbeafe; color: #1e3a8a; }
+.badge-deceased { background: #e5e7eb; color: #374151; }
+
+/* Formularios */
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field > label, .field-label { font-weight: 700; font-size: 15px; }
+.field-hint { font-size: 13px; color: var(--muted); }
+.field-error { font-size: 14px; color: var(--danger); font-weight: 600; margin: 0; }
+.input, .select, .textarea {
+  width: 100%; min-height: 48px; padding: 10px 14px; font: 500 16px var(--font); color: var(--ink);
+  background: #fff; border: 1.5px solid var(--border-strong); border-radius: var(--radius-sm);
+}
+.textarea { min-height: 96px; resize: vertical; }
+.input[aria-invalid='true'], .select[aria-invalid='true'], .textarea[aria-invalid='true'] { border-color: var(--danger); }
+.check { display: flex; gap: 12px; align-items: flex-start; font-weight: 500; cursor: pointer; }
+.check input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--olive-700); flex: none; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.form-grid .full { grid-column: 1 / -1; }
+
+/* Avisos */
+.alert { border-radius: var(--radius-sm); padding: 12px 16px; font-weight: 600; font-size: 15px; }
+.alert-error { background: var(--danger-bg); color: #7a2a05; }
+.alert-success { background: var(--ok-bg); color: var(--olive-900); }
+.alert-info { background: #fff; border: 1px solid var(--border-strong); color: var(--olive-900); }
+
+.spinner { width: 28px; height: 28px; border: 3px solid var(--border); border-top-color: var(--olive-700); border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.page-loader { display: flex; justify-content: center; padding: 64px 0; }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2s; } .btn { transition: none; } }
+
+/* Pantallas de autenticación */
+.auth-wrap { min-height: 100dvh; display: flex; flex-direction: column; background: var(--grad-hero); }
+.auth-card { width: 100%; max-width: 440px; margin: 32px auto; padding: 32px 28px; box-shadow: var(--shadow); }
+.auth-card h1 { margin: 0 0 6px; font-size: 28px; }

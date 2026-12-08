@@ -1,0 +1,12 @@
+.header { background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 12px; padding-bottom: 12px; flex-wrap: wrap; }
+.nav { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; font-weight: 600; font-size: 15px; }
+.anchor { background: none; border: 0; padding: 8px 0; font: inherit; color: var(--olive-900); cursor: pointer; text-align: left; }
+.anchor:hover, .login:hover { text-decoration: underline; }
+.login { color: var(--olive-900); text-decoration: none; }
+.footer { background: #fff; border-top: 1px solid var(--border); margin-top: 64px; padding-top: 36px; }
+.footerGrid { display: flex; justify-content: space-between; gap: 32px; flex-wrap: wrap; }
+.cols { display: flex; gap: 56px; flex-wrap: wrap; }
+.col { display: flex; flex-direction: column; gap: 6px; font-size: 14px; align-items: flex-start; }
+.copy { padding-top: 20px; padding-bottom: 28px; font-size: 13px; }
+@media (max-width: 720px) { .nav .anchor { display: none; } }

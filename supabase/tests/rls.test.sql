@@ -1,0 +1,258 @@
+-- =====================================================================
+-- Pruebas de seguridad (RLS, permisos, integridad). Se ejecutan como superusuario
+-- y cambian de rol con SET ROLE. Todo queda dentro de una transacción con ROLLBACK.
+-- Uso:  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/rls.test.sql
+-- =====================================================================
+\set ON_ERROR_STOP on
+\set A '''aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'''
+\set B '''bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb'''
+\set ADM '''cccccccc-cccc-cccc-cccc-cccccccccccc'''
+begin;
+
+create schema tests;
+grant usage on schema tests to public;
+
+create function tests.assert(cond boolean, label text) returns void language plpgsql as $$
+begin
+  if cond is distinct from true then
+    raise exception using errcode = 'TS001', message = format('FALLÓ: %s', label);
+  end if;
+  raise notice 'ok  - %', label;
+end $$;
+
+-- Espera que la sentencia lance un error (permiso, RLS, restricción, etc.)
+create function tests.expect_error(stmt text, label text) returns void language plpgsql as $$
+begin
+  begin
+    execute stmt;
+  exception when others then
+    if sqlstate = 'TS001' then raise; end if;
+    raise notice 'ok  - % (error esperado: %)', label, left(sqlerrm, 70);
+    return;
+  end;
+  raise exception using errcode = 'TS001', message = format('FALLÓ: %s (se esperaba error y no hubo)', label);
+end $$;
+
+-- Espera que la sentencia DML afecte exactamente n filas (RLS filtra el resto)
+create function tests.expect_rows(stmt text, n integer, label text) returns void language plpgsql as $$
+declare got integer;
+begin
+  execute stmt;
+  get diagnostics got = row_count;
+  perform tests.assert(got = n, format('%s (filas afectadas: %s)', label, got));
+end $$;
+
+create function tests.login(uid uuid) returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claim.sub', uid::text, true);
+  set local role authenticated;
+end $$;
+
+-- ---------- Datos base (superusuario) ----------
+insert into auth.users (id, email, raw_user_meta_data) values
+  (:A,   'a@test.local',     '{"full_name":"Ana"}'),
+  (:B,   'b@test.local',     '{}'),
+  (:ADM, 'admin@test.local', '{"full_name":"Admin"}');
+insert into public.user_roles (user_id, role) values (:ADM, 'admin');
+
+\echo '--- 1. Estructura ---'
+select tests.assert((select count(*) from public.profiles) = 3, 'perfil creado automáticamente al registrarse');
+select tests.assert((select full_name from public.profiles where id = :B) = 'b', 'nombre por defecto tomado del correo');
+select tests.assert(not exists (
+  select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace
+  where n.nspname = 'public' and c.relkind = 'r' and not c.relrowsecurity), 'RLS activo en TODAS las tablas de public');
+select tests.assert(not exists (
+  select 1 from information_schema.role_table_grants
+  where grantee = 'anon' and table_schema = 'public'), 'anon sin ningún permiso sobre tablas');
+select tests.assert(not exists (
+  select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute')), 'anon no puede ejecutar ninguna función de public');
+select tests.assert(not exists (
+  select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'public' and p.proname <> all (array['is_admin','account_is_active','owns_animal','replace_my_qr'])
+    and has_function_privilege('authenticated', p.oid, 'execute')), 'authenticated solo ejecuta las funciones previstas');
+select tests.assert((select public_bucket from (select public as public_bucket from storage.buckets where id = 'animal-photos') s) = false, 'bucket de fotos es privado');
+
+\echo '--- 2. Usuario A: alta de animal y registros derivados ---'
+select tests.login(:A);
+insert into public.animals (name, species_id) select 'Luna', id from public.species where slug = 'perro';
+select id as luna from public.animals where name = 'Luna' \gset
+select tests.assert((select count(*) from public.animals) = 1, 'A ve su animal');
+select tests.assert((select count(*) from public.qr_identifiers where animal_id = :'luna' and status = 'active') = 1, 'se crea un QR activo automáticamente');
+select tests.assert((select length(public_code) from public.qr_identifiers where animal_id = :'luna') = 22, 'código público de 22 caracteres (128 bits)');
+select tests.assert((select count(*) from public.animal_health where animal_id = :'luna') = 1, 'se crea la ficha de salud vacía');
+select tests.assert((select count(*) from public.animal_status_history where animal_id = :'luna') = 1, 'se crea el historial inicial');
+select tests.expect_error(format('insert into public.animals (name, species_id, owner_id) values (''X'', 1, %L)', :B), 'A no puede crear animales a nombre de B');
+select tests.expect_error('insert into public.animals (name, species_id, status_changed_at) values (''X'', 1, now())', 'A no puede fijar status_changed_at');
+select tests.expect_error('insert into public.animals (name, species_id, microchip_number) values (''X'', 1, ''<script>'')', 'microchip inválido rechazado');
+
+update public.animals set status = 'lost' where id = :'luna';
+select tests.assert((select new_status::text || '<-' || old_status::text from public.animal_status_history where animal_id = :'luna' order by id desc limit 1) = 'lost<-active', 'cambio de estado queda en el historial');
+select tests.expect_error(format('update public.animals set owner_id = %L where id = %L', :B, :'luna'), 'A no puede transferir el animal a otro dueño');
+
+update public.animal_health set allergies = 'Pollo', species_details = '{"neutered": true}' where animal_id = :'luna';
+select tests.expect_error(format('update public.animal_health set species_details = %L where animal_id = %L', '{"hack": 1}', :'luna'), 'clave no permitida en species_details');
+select tests.expect_error(format('update public.animal_health set health_updated_at = now() - interval ''1 year'' where animal_id = %L', :'luna'), 'A no puede falsear health_updated_at');
+
+\echo '--- 3. Teléfonos ---'
+insert into public.contact_phones (kind, phone_e164, is_whatsapp) values ('primary', '+5491112345678', true);
+select id as phone_a from public.contact_phones \gset
+select tests.expect_error('insert into public.contact_phones (kind, phone_e164) values (''primary'', ''+5491100000000'')', 'solo un teléfono principal por usuario');
+select tests.expect_error('insert into public.contact_phones (kind, phone_e164) values (''alternate'', ''1234'')', 'teléfono sin formato E.164 rechazado');
+insert into public.animal_public_phones (animal_id, phone_id) values (:'luna', :'phone_a');
+select tests.assert((select count(*) from public.animal_public_phones) = 1, 'A publica su teléfono en su animal');
+reset role;
+
+\echo '--- 4. Usuario B ---'
+select tests.login(:B);
+insert into public.animals (name, species_id) select 'Rex', id from public.species where slug = 'gato';
+insert into public.contact_phones (kind, phone_e164) values ('primary', '+5491198765432');
+reset role;
+select id as rex from public.animals where name = 'Rex' \gset
+select id as phone_b from public.contact_phones where user_id = :B \gset
+
+select tests.login(:B);
+select tests.assert((select count(*) from public.animals) = 1, 'B solo ve su propio animal');
+select tests.assert((select count(*) from public.animals where id = :'luna') = 0, 'B no ve el animal de A');
+select tests.assert((select count(*) from public.animal_health where animal_id = :'luna') = 0, 'B no ve la salud del animal de A');
+select tests.assert((select count(*) from public.qr_identifiers where animal_id = :'luna') = 0, 'B no ve el QR de A');
+select tests.assert((select count(*) from public.animal_status_history where animal_id = :'luna') = 0, 'B no ve el historial de A');
+select tests.assert((select count(*) from public.contact_phones where user_id = :A) = 0, 'B no ve los teléfonos de A');
+select tests.assert((select count(*) from public.animal_public_phones where animal_id = :'luna') = 0, 'B no ve los teléfonos publicados de A');
+select tests.assert((select count(*) from public.profiles) = 1, 'B solo ve su propio perfil');
+select tests.expect_rows(format('update public.animals set name = ''Hack'' where id = %L', :'luna'), 0, 'B no puede modificar el animal de A');
+select tests.expect_rows(format('update public.animals set status = ''deceased'' where id = %L', :'luna'), 0, 'B no puede cambiar el estado del animal de A');
+select tests.expect_rows(format('delete from public.animals where id = %L', :'luna'), 0, 'B no puede borrar el animal de A');
+select tests.expect_rows(format('update public.animal_health set allergies = ''x'' where animal_id = %L', :'luna'), 0, 'B no puede editar la salud del animal de A');
+select tests.expect_error(format('insert into public.animal_photos (animal_id, storage_path) values (%L, %L)', :'luna', :B || '/' || :'luna' || '/f.webp'), 'B no puede añadir fotos al animal de A');
+select tests.expect_error(format('insert into public.animal_public_phones (animal_id, phone_id) values (%L, %L)', :'rex', :'phone_a'), 'B no puede publicar el teléfono de A');
+select tests.expect_error(format('select public.replace_my_qr(%L)', :'luna'), 'B no puede reemplazar el QR de A');
+select tests.expect_error('insert into public.qr_identifiers (animal_id) select id from public.animals', 'authenticated no puede crear QR directamente');
+select tests.expect_error('update public.qr_identifiers set status = ''active''', 'authenticated no puede modificar QR directamente');
+reset role;
+
+\echo '--- 5. Reemplazo de QR (A) ---'
+select public_code as old_code from public.qr_identifiers where animal_id = :'luna' and status = 'active' \gset
+select tests.login(:A);
+select public.replace_my_qr(:'luna', 'chapita perdida') as new_code \gset
+select tests.assert(:'new_code' <> :'old_code' and length(:'new_code') = 22, 'se genera un código nuevo distinto');
+select tests.assert((select count(*) from public.qr_identifiers where animal_id = :'luna' and status = 'active') = 1, 'queda exactamente un QR activo');
+select tests.assert((select status::text from public.qr_identifiers where public_code = :'old_code') = 'replaced', 'el QR anterior queda inutilizado');
+select tests.assert((select count(*) from public.animals where id = :'luna' and status = 'lost') = 1, 'el perfil y sus datos se conservan');
+reset role;
+select tests.assert((select replaced_by from public.qr_identifiers where public_code = :'old_code') = (select id from public.qr_identifiers where public_code = :'new_code'), 'el QR viejo apunta al nuevo');
+
+\echo '--- 6. Escalada de privilegios ---'
+select tests.login(:A);
+select tests.expect_error(format('insert into public.user_roles (user_id, role) values (%L, ''admin'')', :A), 'usuario no puede asignarse rol admin');
+select tests.expect_error(format('update public.profiles set account_status = ''suspended'' where id = %L', :A), 'usuario no puede cambiar su account_status');
+select tests.expect_error('insert into public.admin_audit_log (admin_id, action) values (gen_random_uuid(), ''x'')', 'usuario no puede escribir auditoría');
+select tests.expect_error('insert into public.scan_events (qr_id, animal_id) select id, animal_id from public.qr_identifiers limit 1', 'usuario no puede fabricar eventos de escaneo');
+select tests.expect_error('update public.app_settings set value = ''9999''', 'usuario no puede cambiar parámetros');
+select tests.assert((select count(*) from public.error_logs) = 0, 'usuario común no lee error_logs (RLS)');
+reset role;
+
+\echo '--- 7. Administrador ---'
+insert into public.admin_audit_log (admin_id, action, target_type) values (:ADM, 'test', 'x');
+select tests.login(:A);
+select tests.assert((select count(*) from public.admin_audit_log) = 0, 'usuario común no lee la auditoría');
+reset role;
+select tests.login(:ADM);
+select tests.assert(public.is_admin(), 'is_admin() verdadero para admin');
+select tests.assert((select count(*) from public.admin_audit_log) = 1, 'admin lee la auditoría');
+select tests.assert((select count(*) from public.profiles) = 3, 'admin lista los usuarios');
+select tests.assert((select count(*) from public.qr_identifiers) >= 3, 'admin supervisa identificadores QR');
+select tests.assert((select count(*) from public.animals) = 0, 'admin NO lee fichas de animales');
+select tests.assert((select count(*) from public.animal_health) = 0, 'admin NO lee información de salud');
+select tests.assert((select count(*) from public.contact_phones) = 0, 'admin NO lee teléfonos');
+select tests.expect_error('insert into public.user_roles (user_id, role) values (gen_random_uuid(), ''admin'')', 'admin tampoco escribe roles desde la app');
+reset role;
+select tests.expect_error('update public.admin_audit_log set action = ''borrado''', 'la auditoría no se puede modificar (ni siquiera como superusuario)');
+select tests.expect_error('delete from public.admin_audit_log', 'la auditoría no se puede borrar');
+
+\echo '--- 8. Ubicaciones y notificaciones ---'
+select tests.expect_error(format('insert into public.shared_locations (animal_id, kind) values (%L, ''gps'')', :'luna'), 'GPS sin coordenadas rechazado');
+select tests.expect_error(format('insert into public.shared_locations (animal_id, kind, latitude, longitude, manual_text) values (%L, ''manual'', 1, 1, ''Plaza'')', :'luna'), 'manual con coordenadas rechazado');
+select tests.expect_error(format('insert into public.shared_locations (animal_id, kind, latitude, longitude) values (%L, ''gps'', 91, 0)', :'luna'), 'latitud fuera de rango rechazada');
+insert into public.shared_locations (animal_id, kind, latitude, longitude, accuracy_m) values (:'luna', 'gps', -34.6037, -58.3816, 12.5);
+insert into public.shared_locations (animal_id, kind, manual_text) values (:'luna', 'manual', 'Plaza San Martín, frente a la fuente');
+select id as loc from public.shared_locations where kind = 'gps' \gset
+select tests.login(:A);
+select tests.assert((select count(*) from public.shared_locations) = 2, 'A ve las ubicaciones de su animal');
+select tests.assert((select count(*) from public.notifications where type = 'location_shared') = 2, 'A recibe una notificación por ubicación');
+select tests.expect_rows(format('update public.shared_locations set read_at = now() where id = %L', :'loc'), 1, 'A marca la ubicación como leída');
+select tests.expect_error(format('update public.shared_locations set latitude = 0 where id = %L', :'loc'), 'A no puede alterar coordenadas recibidas');
+select tests.expect_error(format('insert into public.shared_locations (animal_id, kind, manual_text) values (%L, ''manual'', ''inventada'')', :'luna'), 'A no puede insertar ubicaciones directamente');
+reset role;
+select tests.login(:B);
+select tests.assert((select count(*) from public.shared_locations) = 0, 'B no ve ubicaciones de A');
+select tests.assert((select count(*) from public.notifications) = 0, 'B no ve notificaciones de A');
+select tests.expect_rows(format('update public.shared_locations set read_at = now() where id = %L', :'loc'), 0, 'B no puede tocar ubicaciones de A');
+reset role;
+
+\echo '--- 9. Soporte ---'
+select tests.login(:A);
+insert into public.support_tickets (subject, message) values ('Consulta QR', 'No puedo descargar mi código QR en SVG.');
+select tests.expect_error('insert into public.support_tickets (subject, message, status) values (''Hola'', ''Mensaje de prueba largo'', ''closed'')', 'usuario no puede fijar estado del ticket');
+select tests.expect_error('update public.support_tickets set status = ''closed''', 'usuario no puede cerrar tickets');
+reset role;
+select tests.login(:B);
+select tests.assert((select count(*) from public.support_tickets) = 0, 'B no ve tickets de A');
+reset role;
+select tests.login(:ADM);
+select tests.assert((select count(*) from public.support_tickets) = 1, 'admin ve los tickets');
+reset role;
+
+\echo '--- 10. Anónimo (visitante sin sesión) ---'
+set local role anon;
+select tests.expect_error('select * from public.animals', 'anon no lee animals');
+select tests.expect_error('select * from public.qr_identifiers', 'anon no lee qr_identifiers');
+select tests.expect_error('select * from public.animal_health', 'anon no lee salud');
+select tests.expect_error('select * from public.contact_phones', 'anon no lee teléfonos');
+select tests.expect_error('select * from public.profiles', 'anon no lee perfiles');
+select tests.expect_error('select * from public.species', 'anon no lee catálogo');
+select tests.expect_error('insert into public.shared_locations (animal_id, kind, manual_text) values (gen_random_uuid(), ''manual'', ''abc'')', 'anon no inserta ubicaciones directamente');
+select tests.expect_error('insert into public.scan_events (qr_id, animal_id) values (gen_random_uuid(), gen_random_uuid())', 'anon no inserta escaneos directamente');
+select tests.expect_error(format('select public.replace_my_qr(%L)', :'luna'), 'anon no ejecuta replace_my_qr');
+select tests.expect_error('select public.is_admin()', 'anon no ejecuta is_admin');
+select tests.assert((select count(*) from storage.objects) = 0, 'anon no ve archivos');
+reset role;
+
+\echo '--- 11. Almacenamiento ---'
+select tests.login(:A);
+insert into storage.objects (bucket_id, name) values ('animal-photos', :A || '/' || :'luna' || '/principal.webp');
+select tests.expect_error(format('insert into storage.objects (bucket_id, name) values (''animal-photos'', %L)', :B || '/' || :'rex' || '/x.webp'), 'A no sube archivos a la carpeta de B');
+select tests.expect_error(format('insert into storage.objects (bucket_id, name) values (''animal-photos'', %L)', :A || '/' || :'rex' || '/x.webp'), 'A no sube archivos a un animal ajeno');
+select tests.expect_error(format('insert into storage.objects (bucket_id, name) values (''animal-photos'', %L)', :A || '/principal.webp'), 'ruta sin carpeta de animal rechazada');
+select tests.assert((select count(*) from storage.objects) = 1, 'A ve sus archivos');
+reset role;
+select tests.login(:B);
+select tests.assert((select count(*) from storage.objects) = 0, 'B no ve archivos de A');
+select tests.expect_rows(format('delete from storage.objects where name like %L', :A || '%'), 0, 'B no borra archivos de A');
+reset role;
+
+\echo '--- 12. Límites anti-abuso ---'
+update public.app_settings set value = '2' where key = 'max_animals_per_user';
+select tests.login(:A);
+insert into public.animals (name, species_id) values ('Segundo', 1);
+select tests.expect_error('insert into public.animals (name, species_id) values (''Tercero'', 1)', 'límite de animales por cuenta');
+reset role;
+
+\echo '--- 13. Eliminación en cascada y retención ---'
+insert into public.scan_events (qr_id, animal_id, scanned_at, abuse_hash)
+  select id, animal_id, now() - interval '200 days', 'h' from public.qr_identifiers where animal_id = :'luna' limit 1;
+insert into public.scan_events (qr_id, animal_id, abuse_hash)
+  select id, animal_id, 'h' from public.qr_identifiers where animal_id = :'luna' and status = 'active';
+select public.purge_expired_data();
+select tests.assert((select count(*) from public.scan_events) = 1, 'purge elimina escaneos vencidos y conserva los recientes');
+select tests.login(:A);
+select tests.expect_rows(format('delete from public.animals where id = %L', :'luna'), 1, 'A elimina su animal');
+reset role;
+select tests.assert((select count(*) from public.qr_identifiers where animal_id = :'luna') = 0, 'cascada: se eliminan los QR');
+select tests.assert((select count(*) from public.animal_health where animal_id = :'luna') = 0, 'cascada: se elimina la salud');
+select tests.assert((select count(*) from public.animal_status_history where animal_id = :'luna') = 0, 'cascada: se elimina el historial');
+select tests.assert((select count(*) from public.shared_locations where animal_id = :'luna') = 0, 'cascada: se eliminan las ubicaciones');
+select tests.assert((select count(*) from public.animal_public_phones where animal_id = :'luna') = 0, 'cascada: se eliminan los teléfonos publicados');
+
+\echo '=== TODAS LAS PRUEBAS PASARON ==='
+rollback;
