@@ -50,7 +50,7 @@ export default function NewAnimal() {
       catch (e) { warnings.push(e instanceof Error && !('code' in e) ? e.message : 'No pudimos subir la foto.'); }
     }
     setBusy(false);
-    navigate(`/panel/mascota/${id}?tab=qr`, { replace: true, state: warnings.length ? { warnings } : undefined });
+    navigate(`/panel/mascota/${id}?tab=qr`, { replace: true, state: { created: true, warnings } });
   }
 
   return (

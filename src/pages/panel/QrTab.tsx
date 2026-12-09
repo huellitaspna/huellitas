@@ -11,7 +11,7 @@ const PNG_SIZES = [512, 1024, 2048];
 const PRINT_SIZES = [2.5, 3, 4, 5];
 const COPIES = [1, 6, 12];
 
-export function QrTab({ animal }: { animal: Animal }) {
+export function QrTab({ animal, justCreated = false }: { animal: Animal; justCreated?: boolean }) {
   const qr = useLoad(() => getActiveQr(animal.id), [animal.id]);
   const scans = useLoad(() => countScansSince(animal.id, new Date(Date.now() - 30 * 864e5).toISOString()), [animal.id]);
   const [pngSize, setPngSize] = useState(1024);
@@ -66,6 +66,11 @@ export function QrTab({ animal }: { animal: Animal }) {
     <div className="stack" style={{ gap: 24 }}>
       {isProvisionalBase(base) && (
         <Alert kind="error">Este código apunta a una dirección provisoria ({new URL(base).host}). <strong>No lo imprimas ni lo grabes todavía:</strong> cuando definas el dominio definitivo, deberás reimprimirlo.</Alert>
+      )}
+      {justCreated && (
+        <Alert kind="success">
+          ¡Listo, la ficha de {animal.name} ya tiene su QR! Escanealo con tu cámara para comprobar que abre la ficha antes de imprimirlo o llevarlo a grabar.
+        </Alert>
       )}
       {msg && <Alert kind={msg.kind}>{msg.text}</Alert>}
 

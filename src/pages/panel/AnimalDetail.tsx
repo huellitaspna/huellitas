@@ -22,7 +22,7 @@ const TABS = [
 export default function AnimalDetail() {
   const { id = '' } = useParams();
   const navigate = useNavigate();
-  const warnings = (useLocation().state as { warnings?: string[] } | null)?.warnings;
+  const { warnings, created } = (useLocation().state as { warnings?: string[]; created?: boolean } | null) ?? {};
   const [params, setParams] = useSearchParams();
   const tab = TABS.find((t) => t.id === params.get('tab'))?.id ?? 'datos';
   const animal = useLoad(() => getAnimal(id), [id]);
@@ -68,7 +68,7 @@ export default function AnimalDetail() {
         {tab === 'datos' && <DataTab animal={a} species={species.data ?? []} onSaved={animal.reload} />}
         {tab === 'salud' && <HealthTab animal={a} onSaved={animal.reload} />}
         {tab === 'contacto' && <ContactTab animalId={a.id} />}
-        {tab === 'qr' && <QrTab animal={a} />}
+        {tab === 'qr' && <QrTab animal={a} justCreated={created} />}
         {tab === 'estado' && <StatusTab animal={a} onSaved={animal.reload} />}
         {tab === 'ubicaciones' && <LocationsTab animalId={a.id} name={a.name} />}
 

@@ -10,8 +10,8 @@ const ANCHORS = [
 ];
 
 const STEPS = [
-  { icon: <IdIcon size={28} />, title: '1. Registrá su ficha', text: 'Cargá nombre, foto, datos de salud y tus teléfonos desde cualquier dispositivo. Elegís qué números se muestran.' },
-  { icon: <QrIcon size={28} />, title: '2. Obtené su QR', text: 'Descargalo en PNG o SVG e imprimilo, o llevalo a grabar en una chapita, medalla o colgante.' },
+  { icon: <IdIcon size={28} />, title: '1. Registrá su ficha', text: 'Completá su nombre y especie, y sumá una foto si querés. Durante el alta elegís qué teléfonos se muestran; después podés agregar datos de salud y cuidados.' },
+  { icon: <QrIcon size={28} />, title: '2. Obtené su QR', text: 'Al terminar el alta, el QR aparece en su ficha. Descargalo en PNG o SVG e imprimilo, o llevalo a grabar en una chapita, medalla o colgante.' },
   { icon: <PhoneIcon size={28} />, title: '3. Facilitá el contacto', text: 'Quien lo encuentre escanea el código con la cámara del celular, sin instalar nada, y te llama o te escribe por WhatsApp.' },
 ];
 
