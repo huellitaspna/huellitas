@@ -36,3 +36,9 @@ export const PlusIcon = ({ size = 24, ...p }: P) => (
 export const UserIcon = ({ size = 24, ...p }: P) => (
   <svg {...base(size)} {...p}><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0116 0" /></svg>
 );
+export const BellIcon = ({ size = 24, ...p }: P) => (
+  <svg {...base(size)} {...p}><path d="M6 17V11a6 6 0 1112 0v6l2 2H4z" /><path d="M10 21a2 2 0 004 0" /></svg>
+);
+export const PinIcon = ({ size = 24, ...p }: P) => (
+  <svg {...base(size)} {...p}><path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z" /><circle cx="12" cy="10" r="2.5" /></svg>
+);

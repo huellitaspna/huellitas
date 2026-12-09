@@ -16,6 +16,7 @@ const MyAnimals = lazy(() => import('./pages/panel/MyAnimals'));
 const NewAnimal = lazy(() => import('./pages/panel/NewAnimal'));
 const AnimalDetail = lazy(() => import('./pages/panel/AnimalDetail'));
 const Phones = lazy(() => import('./pages/panel/Phones'));
+const Notifications = lazy(() => import('./pages/panel/Notifications'));
 const Account = lazy(() => import('./pages/panel/Account'));
 
 export default function App() {
@@ -37,6 +38,7 @@ export default function App() {
             <Route index element={<MyAnimals />} />
             <Route path="nueva" element={<NewAnimal />} />
             <Route path="mascota/:id" element={<AnimalDetail />} />
+            <Route path="avisos" element={<Notifications />} />
             <Route path="telefonos" element={<Phones />} />
             <Route path="cuenta" element={<Account />} />
           </Route>

@@ -1,12 +1,16 @@
 # Plataforma universal de identificación animal (QR)
 
-Estado: **Etapas 1-3 completadas** (planificación, infraestructura, interfaz). Siguiente: Etapa 4 (identificación: QR, ficha pública, ubicación voluntaria).
+Estado: **Etapas 1-4 completadas** (planificación, infraestructura, interfaz, identificación). Siguiente: Etapa 5 (administración).
 
 ## Estructura
 
 ```
 supabase/migrations/   0001 fundamentos · 0002 tablas · 0003 funciones/triggers · 0004 RLS y permisos
-                       0005 storage · 0006 datos de referencia
+                       0005 storage · 0006 datos de referencia · 0007 ficha pública y límites de uso
+supabase/functions/    public-profile y share-location (Edge Functions públicas) + _shared
+scripts/               deploy-functions.sh
+a/index.html           página de la ficha pública (se publica en /a/)
+src/public/            código de la ficha pública (sin React, ~5 KB comprimidos)
 supabase/tests/        rls.test.sql (pruebas de seguridad) · run_local.sh · support/local_mock.sql
 src/lib/               supabase (cliente), api (acceso a datos), auth, validation, labels, errors, image
 src/components/        ui (botones/campos), AnimalForm, PhoneForm, PhotoManager, PetPhoto, Turnstile, SiteChrome
@@ -74,7 +78,51 @@ Regla: **toda migración nueva debe pasar este test antes de aplicarse.** Las fu
 ### Comandos
 `npm run dev` · `npm test` · `npm run build` · `npm run db:test:local` (pruebas de RLS)
 
-### Pendiente para etapas siguientes
-- **Etapa 4:** pestaña QR (ver, descargar PNG/SVG, imprimir, reemplazar), ficha pública, ubicación voluntaria, ubicaciones recibidas, notificaciones, PWA.
-- **Etapa 5:** panel de administración, auditoría, soporte.
-- **Sin definir:** eliminación de la propia cuenta (requiere una Edge Function con service_role), cambio de correo, política de privacidad/términos definitivos (hay un borrador marcado), dominio.
+## Etapa 4 · Identificación (incluido)
+
+- **Pestaña "Código QR"** en cada mascota: vista, descarga PNG (512/1024/2048 px) y SVG, impresión en 2,5/3/4/5 cm con 1, 6 o 12 copias, y reemplazo del código (el anterior deja de funcionar, la ficha se conserva).
+- **Ficha pública** en `https://TU-DOMINIO/a/#CODIGO`: carga con estado 200 (sin trucos de 404), el código viaja en el `#` (no llega al hosting), sin indexación (`noindex`, `robots.txt`), sin fuentes ni pedidos externos, sin `Referer`.
+- **Ubicación voluntaria:** GPS (una sola lectura, solo tras tocar el botón y con confirmación antes de enviar) o texto escrito. Si no se envía, no se guarda nada.
+- **Avisos:** pestaña "Ubicaciones recibidas", sección "Avisos" con contador, y correo opcional (sin coordenadas) vía Resend.
+- **PWA:** instalable en Android/iOS/escritorio. El service worker usa red primero para páginas (el estado perdido/encontrado siempre está al día) y nunca toca ni guarda peticiones a Supabase.
+- **Seguridad de la ficha pública:** el visitante nunca lee tablas. Una función con lista blanca devuelve solo los campos permitidos; límites de frecuencia y bloqueo de enumeración de códigos; hash de IP con sal diaria (la IP nunca se guarda); captcha opcional en el envío de ubicación; tope por animal.
+
+### Puesta en marcha de esta etapa
+1. Aplicar la migración nueva: `supabase db push`.
+2. Secretos de las funciones (`supabase secrets set ...`):
+   - `HASH_SALT` (obligatorio): `openssl rand -hex 32`
+   - `ALLOWED_ORIGIN`: `https://TU-DOMINIO`
+   - `TURNSTILE_SECRET_KEY` (recomendado; con la misma cuenta de la clave de sitio)
+   - `RESEND_API_KEY`, `MAIL_FROM` y `PUBLIC_BASE_URL` (solo si querés el aviso por correo; el dominio de `MAIL_FROM` debe estar verificado en Resend)
+3. Desplegar: `./scripts/deploy-functions.sh` (usa `--no-verify-jwt`, necesario porque quien escanea no tiene sesión).
+4. Variable del repositorio `VITE_PUBLIC_BASE_URL` = tu dominio. **No imprimas ni grabes chapitas hasta tenerla definida**: la pestaña QR avisa mientras la dirección sea provisoria.
+5. Programar `select public.purge_expired_data();` a diario (también limpia los contadores de límite).
+
+### Pruebas
+- `npm test`: 67 pruebas (validaciones, pantallas, Edge Functions, QR, ficha pública).
+- `npm run db:test:local`: 139 comprobaciones de seguridad y de las funciones SQL.
+- Una prueba decodifica el QR generado y verifica que contiene exactamente la URL con el código, también con 15 % de daño.
+
+### Decisiones de esta etapa
+- La ficha pública **no muestra el número de microchip** ni domicilio ni correo (no figuran en tu lista de campos públicos).
+- Se ve primero el estado, luego foto, nombre y botones de contacto, y después salud y cuidados: ante una emergencia se actúa primero.
+- Si el animal figura como **fallecido** se conserva la ficha con aviso respetuoso y no se ofrece compartir ubicación.
+- Los escaneos y las ubicaciones se conservan 90 y 180 días respectivamente (configurable en `app_settings`).
+
+### Pendiente
+- **Etapa 5 (administración):** panel con datos agregados, auditoría y soporte. Ver "Notas para la Etapa 5".
+- **Sin definir:** dominio, eliminación de la propia cuenta (requiere Edge Function con service_role), textos legales definitivos (hay un borrador marcado).
+
+## Notas para la Etapa 5 (administración)
+
+Conversado y por confirmar al empezar la etapa. El panel solo devolvería **totales** mediante una función exclusiva para administradores; nunca nombres ni datos de las fichas.
+
+- **Usuarios:** total, nuevos en 7 y 30 días, cuentas suspendidas.
+- **Animales:** total, por estado (activo/perdido/encontrado/fallecido), por tipo de animal, altas por período.
+- **Perdidos:** cuántos hay perdidos ahora y cuántas veces se declaró un animal perdido por período.
+- **Reencuentros declarados:** veces que un responsable pasó a su animal de *perdido* a *activo* o *encontrado*. La plataforma no verifica devoluciones (tu documento lo excluye), así que se rotula como **declarado por el responsable**, no como dato verificado.
+- **Códigos QR:** activos, reemplazados y suspendidos.
+- **Actividad:** escaneos y ubicaciones compartidas por período.
+- **Operación:** tickets abiertos y errores recientes.
+- **Decisión pendiente:** como los escaneos y ubicaciones se borran a los 90/180 días, no habría estadísticas de largo plazo. Opción: guardar un **resumen diario solo con contadores** (sin datos personales). ¿Se quiere ese historial?
+- Las escrituras del administrador (suspender cuentas o QR, parámetros, tickets) irán por funciones que dejan registro en `admin_audit_log`.

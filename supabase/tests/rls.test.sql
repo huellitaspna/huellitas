@@ -218,6 +218,74 @@ select tests.expect_error('select public.is_admin()', 'anon no ejecuta is_admin'
 select tests.assert((select count(*) from storage.objects) = 0, 'anon no ve archivos');
 reset role;
 
+
+\echo '--- 10b. Ficha pública y ubicación voluntaria (Etapa 4) ---'
+select tests.assert(has_function_privilege('service_role', 'public.get_public_profile(text,text,text)', 'execute'), 'service_role ejecuta get_public_profile');
+select tests.assert(not has_function_privilege('authenticated', 'public.get_public_profile(text,text,text)', 'execute'), 'authenticated NO ejecuta get_public_profile');
+select tests.assert(not has_function_privilege('anon', 'public.submit_shared_location(text,public.location_kind,numeric,numeric,numeric,text,text)', 'execute'), 'anon NO ejecuta submit_shared_location');
+select tests.assert(not has_table_privilege('authenticated', 'public.rate_limits', 'select') and not has_table_privilege('anon', 'public.rate_limits', 'select'), 'rate_limits inaccesible para usuarios');
+
+-- QR reemplazado, inexistente o mal formado: no hay ficha
+select tests.assert(public.get_public_profile(:'old_code', 'h-old', 'mobile') is null, 'un QR reemplazado ya no abre la ficha');
+select tests.assert(public.get_public_profile('AAAAAAAAAAAAAAAAAAAAAA', 'h-x', 'mobile') is null, 'un código inexistente no abre ninguna ficha');
+select tests.assert(public.get_public_profile('corto', 'h-x', 'mobile') is null and public.get_public_profile(null, 'h-x', 'mobile') is null, 'un código mal formado no abre ninguna ficha');
+select tests.assert((select count(*) from public.scan_events where abuse_hash in ('h-old', 'h-x')) = 0, 'los intentos fallidos no generan escaneos');
+
+select public.get_public_profile(:'new_code', 'hash-a', 'mobile')::text as prof \gset
+select tests.assert((:'prof'::jsonb) ->> 'name' = 'Luna', 'la ficha pública muestra el nombre');
+select tests.assert((:'prof'::jsonb) ->> 'status' = 'lost', 'la ficha pública muestra el estado actual');
+select tests.assert((:'prof'::jsonb) ->> 'owner_name' = 'Ana', 'la ficha pública muestra el nombre del responsable');
+select tests.assert((:'prof'::jsonb) #>> '{health,allergies}' = 'Pollo', 'la ficha pública muestra la salud');
+select tests.assert(jsonb_array_length((:'prof'::jsonb) -> 'phones') = 1 and (:'prof'::jsonb) #>> '{phones,0,phone}' = '+5491112345678', 'solo se muestran los teléfonos habilitados');
+select tests.assert(not ((:'prof'::jsonb) ?| array['owner_id', 'id', 'animal_id', 'qr_id', 'email', 'microchip_number', 'address']), 'la ficha no expone identificadores internos, correo, microchip ni domicilio');
+select tests.assert(:'prof' not like '%' || :'luna' || '%' and :'prof' not like '%aaaaaaaa-aaaa%' and :'prof' not like '%a@test.local%', 'la ficha no contiene los UUID de dueño/animal ni el correo');
+select tests.assert((select count(*) from public.scan_events where abuse_hash = 'hash-a' and device_kind = 'mobile') = 1, 'el escaneo queda registrado sin datos personales');
+
+update public.profiles set account_status = 'suspended' where id = :A;
+select tests.assert(public.get_public_profile(:'new_code', 'h-s', 'desktop') is null, 'una cuenta suspendida oculta sus fichas');
+update public.profiles set account_status = 'active' where id = :A;
+
+-- Teléfonos: lo que el dueño no marcó como visible no sale
+select tests.assert(jsonb_array_length((public.get_public_profile(:'new_code', 'h-b', 'desktop')) -> 'phones') = 1, 'solo el teléfono habilitado sale en la ficha');
+
+-- Ubicación voluntaria
+select public.submit_shared_location(:'new_code', 'gps', -34.6037, -58.3816, 15, null, 'hash-loc') as r1 \gset
+select tests.assert((:'r1'::jsonb) ->> 'ok' = 'true' and ((:'r1'::jsonb) ->> 'notification_id') is not null, 'ubicación GPS aceptada y con notificación');
+select tests.assert(not ((:'r1'::jsonb) ?| array['latitude', 'longitude']), 'la respuesta de la función no devuelve coordenadas');
+select tests.assert((select count(*) from public.shared_locations where abuse_hash = 'hash-loc' and kind = 'gps' and latitude = -34.6037) = 1, 'se guarda la ubicación autorizada');
+select tests.assert((public.submit_shared_location(:'new_code', 'manual', null, null, null, 'Esquina de Corrientes y Callao', 'hash-loc') ->> 'ok') = 'true', 'ubicación manual aceptada');
+select tests.assert((select count(*) from public.shared_locations where kind = 'manual' and latitude is null and longitude is null and abuse_hash = 'hash-loc') = 1, 'la ubicación manual no guarda coordenadas');
+select tests.assert((public.submit_shared_location(:'old_code', 'manual', null, null, null, 'Plaza', 'h') ->> 'reason') = 'not_found', 'no se acepta ubicación con un QR reemplazado');
+select tests.expect_error(format('select public.submit_shared_location(%L, ''gps'', 100, 0, 1, null, ''h'')', :'new_code'), 'coordenadas fuera de rango rechazadas');
+select tests.expect_error(format('select public.submit_shared_location(%L, ''manual'', null, null, null, ''ab'', ''h'')', :'new_code'), 'texto de ubicación demasiado corto rechazado');
+do $$ begin
+  for i in 1..8 loop
+    perform public.submit_shared_location((select public_code from public.qr_identifiers where status = 'active' and animal_id = (select id from public.animals where name = 'Luna')), 'manual', null, null, null, 'Lugar de prueba ' || i, 'hash-flood');
+  end loop;
+end $$;
+select tests.assert((public.submit_shared_location(:'new_code', 'manual', null, null, null, 'Una más', 'hash-flood') ->> 'reason') = 'rate_limited', 'tope por animal: no se puede inundar al responsable');
+
+-- Fallecido: la ficha se conserva, pero no se aceptan ubicaciones
+update public.animals set status = 'deceased' where id = :'luna';
+select tests.assert((public.get_public_profile(:'new_code', 'h-d', 'mobile')) ->> 'status' = 'deceased', 'la ficha de un fallecido se conserva');
+select tests.assert((public.submit_shared_location(:'new_code', 'manual', null, null, null, 'Plaza Italia', 'h-d') ->> 'reason') = 'unavailable', 'no se reciben ubicaciones de un animal fallecido');
+update public.animals set status = 'lost' where id = :'luna';
+
+-- Límite de frecuencia
+select tests.assert(public.rate_limit_hit('t', 'h1', 60, 2) and public.rate_limit_hit('t', 'h1', 60, 2), 'rate_limit: permite hasta el máximo');
+select tests.assert(not public.rate_limit_hit('t', 'h1', 60, 2), 'rate_limit: bloquea al superar el máximo');
+select tests.assert(public.rate_limit_hit('t', 'h2', 60, 2), 'rate_limit: otro cliente no se ve afectado');
+select tests.assert(public.rate_limit_count('t', 'h1', 60) = 3, 'rate_limit_count refleja los intentos');
+
+-- Los dueños no ven datos de abuso
+select tests.login(:A);
+select tests.expect_error('select abuse_hash from public.shared_locations', 'el dueño no puede leer abuse_hash de ubicaciones');
+select tests.expect_error('select abuse_hash from public.scan_events', 'el dueño no puede leer abuse_hash de escaneos');
+select tests.expect_error('select * from public.shared_locations', 'select * exige columnas explícitas (protege columnas reservadas)');
+select tests.assert((select count(*) from public.scan_events) >= 1, 'el dueño sí ve que hubo escaneos');
+select tests.assert((select count(*) from public.shared_locations where kind = 'manual') >= 2, 'el dueño ve las ubicaciones recibidas');
+reset role;
+
 \echo '--- 11. Almacenamiento ---'
 select tests.login(:A);
 insert into storage.objects (bucket_id, name) values ('animal-photos', :A || '/' || :'luna' || '/principal.webp');
@@ -244,7 +312,7 @@ insert into public.scan_events (qr_id, animal_id, scanned_at, abuse_hash)
 insert into public.scan_events (qr_id, animal_id, abuse_hash)
   select id, animal_id, 'h' from public.qr_identifiers where animal_id = :'luna' and status = 'active';
 select public.purge_expired_data();
-select tests.assert((select count(*) from public.scan_events) = 1, 'purge elimina escaneos vencidos y conserva los recientes');
+select tests.assert((select count(*) from public.scan_events where abuse_hash = 'h') = 1, 'purge elimina escaneos vencidos y conserva los recientes');
 select tests.login(:A);
 select tests.expect_rows(format('delete from public.animals where id = %L', :'luna'), 1, 'A elimina su animal');
 reset role;

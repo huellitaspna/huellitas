@@ -6,13 +6,17 @@ import { humanizeError } from '../../lib/errors';
 import { Alert, Button, PageLoader, StatusBadge } from '../../components/ui';
 import { PetPhoto, primaryPath } from '../../components/PetPhoto';
 import { DataTab, ContactTab, HealthTab, StatusTab } from './AnimalTabs';
+import { QrTab } from './QrTab';
+import { LocationsTab } from './LocationsTab';
 import styles from './Panel.module.css';
 
 const TABS = [
   { id: 'datos', label: 'Datos y fotos' },
   { id: 'salud', label: 'Salud y cuidados' },
   { id: 'contacto', label: 'Contacto visible' },
+  { id: 'qr', label: 'Código QR' },
   { id: 'estado', label: 'Estado' },
+  { id: 'ubicaciones', label: 'Ubicaciones recibidas' },
 ] as const;
 
 export default function AnimalDetail() {
@@ -64,7 +68,9 @@ export default function AnimalDetail() {
         {tab === 'datos' && <DataTab animal={a} species={species.data ?? []} onSaved={animal.reload} />}
         {tab === 'salud' && <HealthTab animal={a} onSaved={animal.reload} />}
         {tab === 'contacto' && <ContactTab animalId={a.id} />}
+        {tab === 'qr' && <QrTab animal={a} />}
         {tab === 'estado' && <StatusTab animal={a} onSaved={animal.reload} />}
+        {tab === 'ubicaciones' && <LocationsTab animalId={a.id} name={a.name} />}
 
         <hr style={{ border: 0, borderTop: '1px solid var(--border)', margin: '40px 0 24px' }} />
         {!confirming ? (

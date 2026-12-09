@@ -2,7 +2,7 @@ import { supabase } from './supabase';
 import { prepareImage } from './image';
 import type {
   Animal, AnimalHealth, AnimalInput, AnimalListItem, AnimalPhoto, ContactPhone,
-  HealthTextField, PhoneKind, Species, StatusHistoryItem,
+  HealthTextField, NotificationItem, PhoneKind, QrIdentifier, SharedLocation, Species, StatusHistoryItem,
 } from '../types';
 
 const BUCKET = 'animal-photos';
@@ -173,4 +173,61 @@ export async function setPublicPhones(animalId: string, phoneIds: string[]): Pro
 // ---------- Cuenta ----------
 export async function updateProfileName(userId: string, fullName: string): Promise<void> {
   check(await supabase.from('profiles').update({ full_name: fullName }).eq('id', userId));
+}
+
+// ---------- Código QR ----------
+export async function getActiveQr(animalId: string): Promise<QrIdentifier | null> {
+  const res = await supabase
+    .from('qr_identifiers')
+    .select('id,animal_id,public_code,status,created_at')
+    .eq('animal_id', animalId)
+    .eq('status', 'active')
+    .maybeSingle();
+  return check<QrIdentifier | null>(res);
+}
+
+/** Inutiliza el QR actual y crea uno nuevo (la ficha y sus datos se conservan). */
+export async function replaceQr(animalId: string, reason: string): Promise<string> {
+  return check<string>(await supabase.rpc('replace_my_qr', { p_animal_id: animalId, p_reason: reason }));
+}
+
+export async function countScansSince(animalId: string, sinceIso: string): Promise<number> {
+  const res = await supabase
+    .from('scan_events')
+    .select('id', { count: 'exact', head: true })
+    .eq('animal_id', animalId)
+    .gte('scanned_at', sinceIso);
+  if (res.error) throw res.error;
+  return res.count ?? 0;
+}
+
+// ---------- Ubicaciones recibidas y avisos ----------
+const LOCATION_COLS = 'id,animal_id,kind,latitude,longitude,accuracy_m,manual_text,shared_at,read_at';
+
+export async function listLocations(animalId: string): Promise<SharedLocation[]> {
+  return check(await supabase.from('shared_locations').select(LOCATION_COLS).eq('animal_id', animalId).order('shared_at', { ascending: false }).limit(50));
+}
+
+export async function markAnimalLocationsRead(animalId: string): Promise<void> {
+  const now = new Date().toISOString();
+  check(await supabase.from('shared_locations').update({ read_at: now }).eq('animal_id', animalId).is('read_at', null));
+  check(await supabase.from('notifications').update({ read_at: now }).eq('payload->>animal_id', animalId).is('read_at', null));
+}
+
+export async function deleteLocation(id: string): Promise<void> {
+  check(await supabase.from('shared_locations').delete().eq('id', id));
+}
+
+export async function listNotifications(): Promise<NotificationItem[]> {
+  return check(await supabase.from('notifications').select('id,type,payload,read_at,created_at').order('created_at', { ascending: false }).limit(50));
+}
+
+export async function countUnreadNotifications(): Promise<number> {
+  const res = await supabase.from('notifications').select('id', { count: 'exact', head: true }).is('read_at', null);
+  if (res.error) throw res.error;
+  return res.count ?? 0;
+}
+
+export async function markAllNotificationsRead(): Promise<void> {
+  check(await supabase.from('notifications').update({ read_at: new Date().toISOString() }).is('read_at', null));
 }
