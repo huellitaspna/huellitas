@@ -4,6 +4,7 @@ import { updateProfileName } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { humanizeAuthError, humanizeError } from '../../lib/errors';
 import { validatePassword } from '../../lib/validation';
+import { Link } from 'react-router-dom';
 import { Alert, Button, TextField } from '../../components/ui';
 
 export default function Account() {
@@ -49,6 +50,7 @@ export default function Account() {
         <TextField label="Nombre" value={name} onChange={(e) => setName(e.target.value)} maxLength={100} hint="Es el nombre que verá quien encuentre a tus mascotas." required />
         <div><Button type="submit" loading={nameBusy}>Guardar nombre</Button></div>
       </form>
+      <p style={{ margin: 0 }}>¿Necesitás ayuda? <Link to="/panel/soporte">Escribinos a Soporte</Link>.</p>
       <form onSubmit={savePw} className="card stack" noValidate>
         <h2 style={{ margin: 0, fontSize: 20 }}>Cambiar contraseña</h2>
         {pwMsg && <Alert kind={pwMsg.kind}>{pwMsg.text}</Alert>}

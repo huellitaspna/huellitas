@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { RedirectIfAuthed, RequireAuth } from './components/RequireAuth';
+import { RequireAdmin } from './components/RequireAdmin';
 import { PageLoader } from './components/ui';
 import Landing from './pages/Landing';
 
@@ -17,6 +18,15 @@ const NewAnimal = lazy(() => import('./pages/panel/NewAnimal'));
 const AnimalDetail = lazy(() => import('./pages/panel/AnimalDetail'));
 const Phones = lazy(() => import('./pages/panel/Phones'));
 const Notifications = lazy(() => import('./pages/panel/Notifications'));
+const Support = lazy(() => import('./pages/panel/Support'));
+const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'));
+const AdminHome = lazy(() => import('./pages/admin/AdminHome'));
+const AdminUsers = lazy(() => import('./pages/admin/AdminUsers'));
+const AdminQr = lazy(() => import('./pages/admin/AdminQr'));
+const AdminSupport = lazy(() => import('./pages/admin/AdminSupport'));
+const AdminErrors = lazy(() => import('./pages/admin/AdminErrors'));
+const AdminAudit = lazy(() => import('./pages/admin/AdminAudit'));
+const AdminSettings = lazy(() => import('./pages/admin/AdminSettings'));
 const Account = lazy(() => import('./pages/panel/Account'));
 
 export default function App() {
@@ -41,6 +51,20 @@ export default function App() {
             <Route path="avisos" element={<Notifications />} />
             <Route path="telefonos" element={<Phones />} />
             <Route path="cuenta" element={<Account />} />
+            <Route path="soporte" element={<Support />} />
+          </Route>
+        </Route>
+        <Route path="/admin" element={<RequireAuth />}>
+          <Route element={<RequireAdmin />}>
+            <Route element={<AdminLayout />}>
+              <Route index element={<AdminHome />} />
+              <Route path="usuarios" element={<AdminUsers />} />
+              <Route path="qr" element={<AdminQr />} />
+              <Route path="soporte" element={<AdminSupport />} />
+              <Route path="errores" element={<AdminErrors />} />
+              <Route path="auditoria" element={<AdminAudit />} />
+              <Route path="parametros" element={<AdminSettings />} />
+            </Route>
           </Route>
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />

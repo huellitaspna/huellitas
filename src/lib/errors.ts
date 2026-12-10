@@ -11,6 +11,16 @@ export function humanizeError(e: unknown): string {
   if (msg.includes('limit_exceeded:animals')) return 'Alcanzaste el límite de mascotas por cuenta. Escribinos si necesitás más.';
   if (msg.includes('limit_exceeded:animal_photos')) return 'Alcanzaste el máximo de fotos para esta mascota.';
   if (msg.includes('limit_exceeded:contact_phones')) return 'Alcanzaste el máximo de teléfonos por cuenta.';
+  if (msg.includes('limit_exceeded:support_tickets')) return 'Ya tenés varias solicitudes abiertas. Esperá la respuesta o cerrá alguna antes de enviar otra.';
+  if (msg.includes('not_authorized')) return 'No tenés permiso para hacer esto.';
+  if (msg.includes('cannot_target_self')) return 'No podés aplicarte esta acción a vos mismo.';
+  if (msg.includes('cannot_target_admin')) return 'Esta acción no se puede aplicar a otra cuenta de administrador.';
+  if (msg.includes('reason_required')) return 'Escribí un motivo (entre 3 y 300 caracteres).';
+  if (msg.includes('animal_has_active_qr')) return 'Ese animal ya tiene otro código activo. Suspendé el actual antes de restaurar este.';
+  if (msg.includes('invalid_state')) return 'Esa acción ya no corresponde porque el estado cambió. Actualizá la lista.';
+  if (msg.includes('invalid_value')) return 'El valor está fuera del rango permitido.';
+  if (msg.includes('unknown_setting')) return 'Ese parámetro no existe.';
+  if (msg.includes('not_found')) return 'No encontramos ese registro.';
   if (err.code === '23505') {
     if (msg.includes('one_primary')) return 'Ya tenés un teléfono principal. Cambialo a "alternativo" antes de elegir otro.';
     if (msg.includes('phone_e164')) return 'Ese número ya está en tu lista.';

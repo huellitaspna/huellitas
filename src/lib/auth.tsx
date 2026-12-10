@@ -7,6 +7,8 @@ interface AuthState {
   user: User | null;
   loading: boolean;
   fullName: string | null;
+  /** null mientras se consulta. Es solo para mostrar u ocultar pantallas: la seguridad real está en la base de datos. */
+  isAdmin: boolean | null;
   setFullName: (name: string) => void;
   signOut: () => Promise<void>;
 }
@@ -17,6 +19,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const [fullName, setFullName] = useState<string | null>(null);
+  // Resultado de is_admin para un usuario concreto; mientras no coincida con la sesión actual, el rol es "desconocido" (null).
+  const [adminInfo, setAdminInfo] = useState<{ id: string; value: boolean } | null>(null);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -37,14 +41,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => { active = false; };
   }, [userId]);
 
+  useEffect(() => {
+    if (!userId) return;
+    let active = true;
+    Promise.resolve(supabase.rpc('is_admin'))
+      .then(({ data }) => { if (active) setAdminInfo({ id: userId, value: data === true }); })
+      .catch(() => { if (active) setAdminInfo({ id: userId, value: false }); });
+    return () => { active = false; };
+  }, [userId]);
+  const isAdmin: boolean | null = loading ? null : !userId ? false : adminInfo?.id === userId ? adminInfo.value : null;
+
   const value = useMemo<AuthState>(() => ({
     session,
     user: session?.user ?? null,
     loading,
     fullName,
+    isAdmin,
     setFullName,
     signOut: async () => { await supabase.auth.signOut(); },
-  }), [session, loading, fullName]);
+  }), [session, loading, fullName, isAdmin]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

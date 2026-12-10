@@ -1,12 +1,12 @@
 # Plataforma universal de identificación animal (QR)
 
-Estado: **Etapas 1-4 completadas** (planificación, infraestructura, interfaz, identificación). Siguiente: Etapa 5 (administración).
+Estado: **Etapas 1-5 completadas** (planificación, infraestructura, interfaz, identificación, administración). Siguiente: Etapa 6 (pruebas finales y puesta en producción).
 
 ## Estructura
 
 ```
 supabase/migrations/   0001 fundamentos · 0002 tablas · 0003 funciones/triggers · 0004 RLS y permisos
-                       0005 storage · 0006 datos de referencia · 0007 ficha pública y límites de uso
+                       0005 storage · 0006 datos de referencia · 0007 ficha pública y límites de uso · 0008 administración
 supabase/functions/    public-profile y share-location (Edge Functions públicas) + _shared
 scripts/               deploy-functions.sh
 a/index.html           página de la ficha pública (se publica en /a/)
@@ -99,8 +99,8 @@ Regla: **toda migración nueva debe pasar este test antes de aplicarse.** Las fu
 5. Programar `select public.purge_expired_data();` a diario (también limpia los contadores de límite).
 
 ### Pruebas
-- `npm test`: 67 pruebas (validaciones, pantallas, Edge Functions, QR, ficha pública).
-- `npm run db:test:local`: 139 comprobaciones de seguridad y de las funciones SQL.
+- `npm test`: 89 pruebas (validaciones, pantallas, Edge Functions, QR, ficha pública, administración).
+- `npm run db:test:local`: 227 comprobaciones de seguridad y de las funciones SQL (si el script no es ejecutable: `bash supabase/tests/run_local.sh`).
 - Una prueba decodifica el QR generado y verifica que contiene exactamente la URL con el código, también con 15 % de daño.
 
 ### Decisiones de esta etapa
@@ -110,19 +110,39 @@ Regla: **toda migración nueva debe pasar este test antes de aplicarse.** Las fu
 - Los escaneos y las ubicaciones se conservan 90 y 180 días respectivamente (configurable en `app_settings`).
 
 ### Pendiente
-- **Etapa 5 (administración):** panel con datos agregados, auditoría y soporte. Ver "Notas para la Etapa 5".
 - **Sin definir:** dominio, eliminación de la propia cuenta (requiere Edge Function con service_role), textos legales definitivos (hay un borrador marcado).
 
-## Notas para la Etapa 5 (administración)
+## Etapa 5 · Administración (incluido)
 
-Conversado y por confirmar al empezar la etapa. El panel solo devolvería **totales** mediante una función exclusiva para administradores; nunca nombres ni datos de las fichas.
+Entrar en `/#/admin` (solo cuentas con rol de administrador; el botón «Administración» aparece en el panel).
 
-- **Usuarios:** total, nuevos en 7 y 30 días, cuentas suspendidas.
-- **Animales:** total, por estado (activo/perdido/encontrado/fallecido), por tipo de animal, altas por período.
-- **Perdidos:** cuántos hay perdidos ahora y cuántas veces se declaró un animal perdido por período.
-- **Reencuentros declarados:** veces que un responsable pasó a su animal de *perdido* a *activo* o *encontrado*. La plataforma no verifica devoluciones (tu documento lo excluye), así que se rotula como **declarado por el responsable**, no como dato verificado.
-- **Códigos QR:** activos, reemplazados y suspendidos.
-- **Actividad:** escaneos y ubicaciones compartidas por período.
-- **Operación:** tickets abiertos y errores recientes.
-- **Decisión pendiente:** como los escaneos y ubicaciones se borran a los 90/180 días, no habría estadísticas de largo plazo. Opción: guardar un **resumen diario solo con contadores** (sin datos personales). ¿Se quiere ese historial?
-- Las escrituras del administrador (suspender cuentas o QR, parámetros, tickets) irán por funciones que dejan registro en `admin_audit_log`.
+- **Resumen:** totales de usuarios, animales (por estado y por tipo), perdidos, *reencuentros declarados*, códigos QR, escaneos, ubicaciones, solicitudes abiertas y errores; más tres gráficos de 30 días.
+- **Usuarios:** lista con búsqueda (nombre/correo), cantidad de animales y último ingreso; suspender y reactivar cuentas con motivo obligatorio.
+- **Códigos QR:** listado con **código enmascarado**, ordenado por escaneos recientes (para detectar usos anormales); suspender y restaurar con motivo.
+- **Soporte:** solicitudes con estado y respuesta (la persona la ve en su panel, en *Soporte*).
+- **Errores:** fallos de la ficha pública y del envío de ubicación (se guardan sin datos personales).
+- **Auditoría:** registro de solo agregado de cada acción administrativa (quién, qué, a quién y por qué).
+- **Parámetros:** límites del sistema con rango validado; cada cambio queda auditado con el valor anterior y el nuevo.
+- **Soporte para usuarios:** nueva sección *Soporte* en el panel (`/#/panel/soporte`).
+
+### Qué puede y qué no puede hacer un administrador
+- **Puede:** ver totales, nombre y correo de las cuentas, cantidad de animales por cuenta, códigos QR enmascarados con su actividad, solicitudes de soporte, errores y auditoría; suspender/reactivar cuentas y QR; responder tickets; ajustar parámetros.
+- **No puede:** ver fichas, salud, teléfonos ni ubicaciones; ver contraseñas ni credenciales; ver un código QR completo; modificar ni borrar la auditoría; suspenderse a sí mismo ni a otro administrador; asignar roles (se hace solo con SQL).
+- Toda función de administración verifica el rol **dentro de la base de datos**; ocultar pantallas en la app es solo comodidad.
+- **Suspender una cuenta** impide crear o editar datos y oculta sus fichas públicas, pero no cierra su sesión ni borra nada; es reversible.
+
+### Puesta en marcha de esta etapa
+1. `supabase db push` (aplica `0008_admin.sql`).
+2. Volver a desplegar las funciones para que registren sus errores: `./scripts/deploy-functions.sh`.
+3. Tu cuenta ya tiene el rol (`user_roles`). Para otro administrador: `insert into public.user_roles (user_id, role) select id, 'admin' from auth.users where email = '...';`
+
+### Decisiones de esta etapa
+- Los **reencuentros** se muestran como *declarados por el responsable* (pasar de perdido a activo/encontrado). No se verifican, y se aclara en pantalla.
+- Los escaneos y ubicaciones solo se pueden contar dentro de su plazo de conservación (90/180 días). **Pendiente de decidir:** guardar un resumen diario con solo contadores para tener historia más larga.
+- El administrador ve el **correo** de cada cuenta (necesario para gestionar cuentas y responder soporte). La lista no se audita; las acciones sí.
+- La respuesta a un ticket la ve la persona en su panel.
+- El parámetro *Máximo de fotos por mascota* también se aplica en la pantalla de fotos.
+
+### Pendiente
+- **Etapa 6:** pruebas con dispositivos reales (escaneo, llamadas/WhatsApp, permisos de GPS), rendimiento y revisión de accesibilidad.
+- **Sin definir:** dominio, plan B del código escrito y chapita doble (propuesta conversada, no implementada), eliminación de la propia cuenta, textos legales definitivos.

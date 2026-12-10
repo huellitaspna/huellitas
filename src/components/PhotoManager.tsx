@@ -1,17 +1,19 @@
 import { useRef, useState } from 'react';
-import { deleteAnimalPhoto, setPrimaryPhoto, uploadAnimalPhoto } from '../lib/api';
+import { deleteAnimalPhoto, getSettingInt, setPrimaryPhoto, uploadAnimalPhoto } from '../lib/api';
+import { useLoad } from '../lib/useLoad';
 import { humanizeError } from '../lib/errors';
 import { Alert, Button } from './ui';
 import { PetPhoto } from './PetPhoto';
 import type { AnimalPhoto } from '../types';
 import styles from './PhotoManager.module.css';
 
-const MAX_PHOTOS = 6;
 
 export function PhotoManager({ ownerId, animalId, name, photos, onChange }: {
   ownerId: string; animalId: string; name: string; photos: AnimalPhoto[]; onChange: () => void;
 }) {
   const input = useRef<HTMLInputElement>(null);
+  // El tope lo define un parámetro que puede cambiar el administrador (el servidor lo hace cumplir igual).
+  const MAX_PHOTOS = useLoad(() => getSettingInt('max_photos_per_animal', 6), []).data ?? 6;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

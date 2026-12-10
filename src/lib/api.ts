@@ -231,3 +231,28 @@ export async function countUnreadNotifications(): Promise<number> {
 export async function markAllNotificationsRead(): Promise<void> {
   check(await supabase.from('notifications').update({ read_at: new Date().toISOString() }).is('read_at', null));
 }
+
+// ---------- Soporte (lado del usuario) ----------
+export interface MyTicket {
+  id: string;
+  subject: string;
+  message: string;
+  status: 'open' | 'in_progress' | 'closed';
+  admin_note: string | null;
+  created_at: string;
+}
+
+export async function listMyTickets(): Promise<MyTicket[]> {
+  return check(await supabase.from('support_tickets').select('id,subject,message,status,admin_note,created_at').order('created_at', { ascending: false }).limit(50));
+}
+
+export async function createTicket(subject: string, message: string): Promise<void> {
+  check(await supabase.from('support_tickets').insert({ subject, message }));
+}
+
+// ---------- Parámetros del sistema ----------
+export async function getSettingInt(key: string, fallback: number): Promise<number> {
+  const res = await supabase.from('app_settings').select('value').eq('key', key).maybeSingle();
+  const v = Number((res.data as { value: unknown } | null)?.value);
+  return Number.isInteger(v) && v > 0 ? v : fallback;
+}

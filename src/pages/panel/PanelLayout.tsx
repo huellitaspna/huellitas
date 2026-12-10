@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Button, Logo } from '../../components/ui';
+import { Button, LinkButton, Logo } from '../../components/ui';
 import { BellIcon, PawIcon, PhoneIcon, UserIcon } from '../../components/Icons';
 import { countUnreadNotifications } from '../../lib/api';
 import { NOTIFICATIONS_CHANGED } from './LocationsTab';
@@ -15,7 +15,7 @@ const LINKS = [
 ];
 
 export default function PanelLayout() {
-  const { fullName, signOut } = useAuth();
+  const { fullName, signOut, isAdmin } = useAuth();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [unread, setUnread] = useState(0);
@@ -45,6 +45,7 @@ export default function PanelLayout() {
           </nav>
           <div className="row" style={{ gap: 10 }}>
             {fullName && <span className={styles.who}>Hola, {fullName.split(' ')[0]}</span>}
+            {isAdmin && <LinkButton to="/admin" variant="secondary" small>Administración</LinkButton>}
             <Button variant="secondary" small onClick={async () => { await signOut(); navigate('/', { replace: true }); }}>Salir</Button>
           </div>
         </div>

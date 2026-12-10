@@ -11,7 +11,11 @@ export const authMock = {
   signOut: vi.fn(async () => ({ error: null })),
 };
 
+/** Respuestas de supabase.rpc por función; cada test define las que necesita. Por defecto is_admin devuelve false. */
+export const rpcMock = vi.fn(async (fn: string, _args?: Record<string, unknown>): Promise<{ data: unknown; error: { message: string } | null }> => ({ data: fn === 'is_admin' ? false : null, error: null }));
+
 export const supabaseMock = {
+  rpc: (fn: string, args?: Record<string, unknown>) => rpcMock(fn, args),
   auth: {
     getSession: vi.fn(async () => ({ data: { session: authMock.session } })),
     onAuthStateChange: vi.fn(() => ({ data: { subscription: { unsubscribe() {} } } })),

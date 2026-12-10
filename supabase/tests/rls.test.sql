@@ -69,7 +69,7 @@ select tests.assert(not exists (
   where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute')), 'anon no puede ejecutar ninguna función de public');
 select tests.assert(not exists (
   select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-  where n.nspname = 'public' and p.proname <> all (array['is_admin','account_is_active','owns_animal','replace_my_qr'])
+  where n.nspname = 'public' and p.proname <> all (array['is_admin','account_is_active','owns_animal','replace_my_qr','admin_stats','admin_list_users','admin_set_account_status','admin_list_qr','admin_suspend_qr','admin_restore_qr','admin_list_tickets','admin_update_ticket','admin_list_audit','admin_update_setting'])
     and has_function_privilege('authenticated', p.oid, 'execute')), 'authenticated solo ejecuta las funciones previstas');
 select tests.assert((select public_bucket from (select public as public_bucket from storage.buckets where id = 'animal-photos') s) = false, 'bucket de fotos es privado');
 
@@ -161,11 +161,12 @@ select tests.login(:ADM);
 select tests.assert(public.is_admin(), 'is_admin() verdadero para admin');
 select tests.assert((select count(*) from public.admin_audit_log) = 1, 'admin lee la auditoría');
 select tests.assert((select count(*) from public.profiles) = 3, 'admin lista los usuarios');
-select tests.assert((select count(*) from public.qr_identifiers) >= 3, 'admin supervisa identificadores QR');
+select tests.assert((select count(*) from public.qr_identifiers) = 0, 'admin NO lee códigos QR por tabla (usa funciones con código enmascarado)');
 select tests.assert((select count(*) from public.animals) = 0, 'admin NO lee fichas de animales');
 select tests.assert((select count(*) from public.animal_health) = 0, 'admin NO lee información de salud');
 select tests.assert((select count(*) from public.contact_phones) = 0, 'admin NO lee teléfonos');
 select tests.expect_error('insert into public.user_roles (user_id, role) values (gen_random_uuid(), ''admin'')', 'admin tampoco escribe roles desde la app');
+select tests.expect_error('insert into public.admin_audit_log (admin_id, action) values (gen_random_uuid(), ''falso'')', 'admin tampoco escribe la auditoría directamente');
 reset role;
 select tests.expect_error('update public.admin_audit_log set action = ''borrado''', 'la auditoría no se puede modificar (ni siquiera como superusuario)');
 select tests.expect_error('delete from public.admin_audit_log', 'la auditoría no se puede borrar');
@@ -285,6 +286,184 @@ select tests.expect_error('select * from public.shared_locations', 'select * exi
 select tests.assert((select count(*) from public.scan_events) >= 1, 'el dueño sí ve que hubo escaneos');
 select tests.assert((select count(*) from public.shared_locations where kind = 'manual') >= 2, 'el dueño ve las ubicaciones recibidas');
 reset role;
+
+
+\echo '--- 10c. Administración (Etapa 5) ---'
+-- (a) Solo administradores: usuarios comunes, anónimos y helpers internos
+select tests.login(:A);
+select tests.expect_error('select public.admin_stats()', 'usuario común no ejecuta admin_stats');
+select tests.expect_error('select * from public.admin_list_users()', 'usuario común no lista usuarios');
+select tests.expect_error(format('select public.admin_set_account_status(%L, ''suspended'', ''motivo valido'')', :B), 'usuario común no suspende cuentas');
+select tests.expect_error('select * from public.admin_list_qr()', 'usuario común no lista QR');
+select tests.expect_error('select public.admin_suspend_qr(gen_random_uuid(), ''motivo valido'')', 'usuario común no suspende QR');
+select tests.expect_error('select public.admin_restore_qr(gen_random_uuid(), ''motivo valido'')', 'usuario común no restaura QR');
+select tests.expect_error('select * from public.admin_list_tickets()', 'usuario común no lista tickets ajenos');
+select tests.expect_error('select public.admin_update_ticket(gen_random_uuid(), ''closed'', null)', 'usuario común no modifica tickets');
+select tests.expect_error('select * from public.admin_list_audit()', 'usuario común no lee la auditoría por función');
+select tests.expect_error('select public.admin_update_setting(''max_open_tickets'', ''9''::jsonb)', 'usuario común no cambia parámetros');
+select tests.expect_error('select public.require_admin()', 'helper interno require_admin no ejecutable');
+select tests.expect_error('select public.log_admin_action(''x'', ''x'', ''x'')', 'nadie escribe auditoría llamando al helper');
+reset role;
+set local role anon;
+select tests.expect_error('select public.admin_stats()', 'anon no ejecuta admin_stats');
+select tests.expect_error('select * from public.admin_list_users()', 'anon no lista usuarios');
+reset role;
+
+-- (b) Métricas: solo totales, coinciden con los datos reales y no revelan datos privados
+select tests.login(:A);
+update public.animals set status = 'found' where id = :'luna';   -- reencuentro declarado: perdido -> encontrado
+update public.animals set status = 'lost' where id = :'luna';
+reset role;
+insert into public.error_logs (source, message) values ('public-profile', 'prueba uno'), ('share-location', 'prueba dos');
+insert into public.error_logs (source, message, occurred_at) values ('public-profile', 'error viejo', now() - interval '200 days');
+select count(*) as n_animals from public.animals \gset
+select count(*) as n_lost from public.animals where status = 'lost' \gset
+select count(*) as n_qr_active from public.qr_identifiers where status = 'active' \gset
+select count(*) as n_qr_replaced from public.qr_identifiers where status = 'replaced' \gset
+select count(*) as n_scans30 from public.scan_events where scanned_at > now() - interval '30 days' \gset
+select count(*) as n_locs30 from public.shared_locations where shared_at > now() - interval '30 days' \gset
+select count(*) as n_reun from public.animal_status_history where old_status = 'lost' and new_status in ('active', 'found') \gset
+select count(*) as n_decl30 from public.animal_status_history where new_status = 'lost' and changed_at > now() - interval '30 days' \gset
+select count(*) as n_err24 from public.error_logs where occurred_at > now() - interval '24 hours' \gset
+select count(*) as n_open from public.support_tickets where status <> 'closed' \gset
+select tests.login(:ADM);
+select public.admin_stats()::text as stats \gset
+reset role;
+select tests.assert(((:'stats')::jsonb #>> '{users,total}')::int = 3, 'métricas: total de usuarios');
+select tests.assert(((:'stats')::jsonb #>> '{animals,total}')::int = :n_animals, 'métricas: total de animales');
+select tests.assert(((:'stats')::jsonb #>> '{animals,by_status,lost}')::int = :n_lost and ((:'stats')::jsonb #>> '{lost,now}')::int = :n_lost, 'métricas: animales perdidos ahora');
+select tests.assert(((:'stats')::jsonb #>> '{lost,declared_30d}')::int = :n_decl30, 'métricas: veces declarado perdido (30 días)');
+select tests.assert(((:'stats')::jsonb #>> '{reunions_declared,total}')::int = :n_reun and :n_reun >= 1, 'métricas: reencuentros declarados (perdido -> encontrado/activo)');
+select tests.assert(((:'stats')::jsonb #>> '{qr,active}')::int = :n_qr_active and ((:'stats')::jsonb #>> '{qr,replaced}')::int = :n_qr_replaced, 'métricas: QR por estado');
+select tests.assert(((:'stats')::jsonb #>> '{activity,scans_30d}')::int = :n_scans30 and ((:'stats')::jsonb #>> '{activity,locations_30d}')::int = :n_locs30, 'métricas: escaneos y ubicaciones');
+select tests.assert(((:'stats')::jsonb #>> '{operations,errors_24h}')::int = :n_err24 and ((:'stats')::jsonb #>> '{operations,open_tickets}')::int = :n_open, 'métricas: errores y tickets abiertos');
+select tests.assert((:'stats')::jsonb #> '{animals,by_species}' @> '[{"name":"Perro"}]'::jsonb, 'métricas: animales por especie');
+select tests.assert(jsonb_array_length((:'stats')::jsonb #> '{series,days}') = 30 and jsonb_array_length((:'stats')::jsonb #> '{series,scans}') = 30, 'métricas: series de 30 días');
+select tests.assert(:'stats' not like '%Luna%' and :'stats' not like '%Ana%' and :'stats' not like '%Rex%' and :'stats' not like '%@%' and :'stats' not like '%5491112345678%' and :'stats' not like '%' || :'luna' || '%', 'las métricas no contienen nombres, correos, teléfonos ni identificadores');
+
+-- (c) Usuarios
+select tests.login(:ADM);
+select tests.assert((select count(*) from public.admin_list_users()) = 3, 'admin lista los usuarios');
+select tests.assert((select email from public.admin_list_users() where id = :A) = 'a@test.local', 'admin ve el correo de cada cuenta');
+select tests.assert((select animals_count from public.admin_list_users() where id = :A) = 1, 'admin ve cuántos animales tiene cada cuenta (solo la cantidad)');
+select tests.assert((select is_admin from public.admin_list_users() where id = :ADM), 'se marca quién es administrador');
+select tests.assert((select count(*) from public.admin_list_users('ana')) = 1, 'búsqueda por nombre');
+select tests.assert((select count(*) from public.admin_list_users('B@TEST')) = 1, 'búsqueda por correo sin distinguir mayúsculas');
+select tests.assert((select count(*) from public.admin_list_users('%')) = 0, 'los comodines de búsqueda se escapan');
+select tests.assert((select count(*) from public.admin_list_users(null, 2, 0)) = 2 and (select max(total_count) from public.admin_list_users(null, 2, 0)) = 3, 'paginación con total');
+select tests.assert((select count(*) from public.admin_list_users(null, 1000, -5)) = 3, 'límites de página saneados');
+reset role;
+
+-- (d) Suspensión de cuentas
+insert into auth.users (id, email, raw_user_meta_data) values ('dddddddd-dddd-dddd-dddd-dddddddddddd', 'admin2@test.local', '{"full_name":"Otro Admin"}');
+insert into public.user_roles (user_id, role) values ('dddddddd-dddd-dddd-dddd-dddddddddddd', 'admin');
+select tests.login(:ADM);
+select tests.expect_error(format('select public.admin_set_account_status(%L, ''suspended'', ''ab'')', :A), 'la suspensión exige un motivo');
+select tests.expect_error(format('select public.admin_set_account_status(%L, ''suspended'', ''motivo valido'')', :ADM), 'un admin no puede suspenderse a sí mismo');
+select tests.expect_error('select public.admin_set_account_status(''dddddddd-dddd-dddd-dddd-dddddddddddd'', ''suspended'', ''motivo valido'')', 'un admin no puede suspender a otro admin');
+select tests.expect_error('select public.admin_set_account_status(gen_random_uuid(), ''suspended'', ''motivo valido'')', 'cuenta inexistente');
+select tests.expect_error(format('select public.admin_set_account_status(%L, ''active'', ''motivo valido'')', :A), 'no se puede reactivar una cuenta ya activa');
+select public.admin_set_account_status(:A, 'suspended', 'Reportes de uso indebido');
+reset role;
+select tests.assert((select account_status::text from public.profiles where id = :A) = 'suspended', 'la cuenta queda suspendida');
+select tests.assert(public.get_public_profile(:'new_code', 'h-susp', 'mobile') is null, 'las fichas de una cuenta suspendida dejan de ser públicas');
+select tests.login(:A);
+select tests.expect_error('insert into public.animals (name, species_id) values (''Nuevo'', 1)', 'una cuenta suspendida no puede crear animales');
+select tests.assert((select count(*) from public.animals) >= 1, 'la cuenta suspendida conserva sus datos');
+reset role;
+select tests.assert((select count(*) from public.admin_audit_log where action = 'account.suspend' and admin_id = :ADM and target_id = :A and detail ->> 'reason' = 'Reportes de uso indebido') = 1, 'la suspensión queda en la auditoría con su motivo');
+select tests.login(:ADM);
+select public.admin_set_account_status(:A, 'active', 'Revisado: era un error');
+reset role;
+select tests.assert((select account_status::text from public.profiles where id = :A) = 'active' and public.get_public_profile(:'new_code', 'h-react', 'mobile') is not null, 'al reactivar, la cuenta y sus fichas vuelven');
+select tests.assert((select count(*) from public.admin_audit_log where action = 'account.reactivate' and admin_id = :ADM) = 1, 'la reactivación queda en la auditoría');
+
+-- (e) Códigos QR
+select id as qr_luna from public.qr_identifiers where public_code = :'new_code' \gset
+select count(*) as n_scans_luna from public.scan_events where qr_id = :'qr_luna' \gset
+select tests.login(:ADM);
+select tests.assert((select scans_30d from public.admin_list_qr() where id = :'qr_luna') = :n_scans_luna and :n_scans_luna >= 1, 'admin ve la actividad de cada QR');
+select tests.assert((select length(code_hint) from public.admin_list_qr() where id = :'qr_luna') < 10, 'el código se muestra enmascarado');
+select tests.assert(not exists (select 1 from public.admin_list_qr() q where position(left(:'new_code', 8) in q.code_hint) > 0), 'el código completo nunca sale en el listado');
+select tests.assert((select owner_name from public.admin_list_qr() where id = :'qr_luna') = 'Ana', 'se ve a qué cuenta pertenece');
+select tests.assert((select count(*) from public.admin_list_qr('replaced')) = :n_qr_replaced, 'filtro por estado');
+select tests.expect_error(format('select public.admin_suspend_qr(%L, ''ab'')', :'qr_luna'), 'suspender un QR exige motivo');
+select public.admin_suspend_qr(:'qr_luna', 'Chapita publicada en redes');
+select tests.expect_error(format('select public.admin_suspend_qr(%L, ''Otro motivo'')', :'qr_luna'), 'no se suspende dos veces');
+reset role;
+select tests.assert(public.get_public_profile(:'new_code', 'h-q1', 'mobile') is null, 'un QR suspendido deja de abrir la ficha');
+select tests.assert((public.submit_shared_location(:'new_code', 'manual', null, null, null, 'Plaza Italia', 'h-q1') ->> 'reason') = 'not_found', 'un QR suspendido no recibe ubicaciones');
+select tests.assert((select count(*) from public.admin_audit_log where action = 'qr.suspend' and target_id = :'qr_luna') = 1, 'la suspensión del QR queda en la auditoría');
+-- El responsable puede obtener un código nuevo aunque el activo haya sido suspendido
+select tests.login(:A);
+select public.replace_my_qr(:'luna', 'tras suspensión') as code2 \gset
+reset role;
+select id as qr2 from public.qr_identifiers where public_code = :'code2' \gset
+select tests.assert(:'code2' <> :'new_code' and public.get_public_profile(:'code2', 'h-q2', 'mobile') is not null, 'el responsable genera un QR nuevo y funciona');
+select tests.login(:ADM);
+select tests.expect_error(format('select public.admin_restore_qr(%L, ''Falsa alarma'')', :'qr_luna'), 'no se restaura si el animal ya tiene otro QR activo');
+select public.admin_suspend_qr(:'qr2', 'Prueba de restauración');
+select public.admin_restore_qr(:'qr_luna', 'Falsa alarma');
+select tests.expect_error(format('select public.admin_restore_qr(%L, ''Otra vez'')', :'qr_luna'), 'no se restaura un QR que ya está activo');
+reset role;
+select tests.assert(public.get_public_profile(:'new_code', 'h-q3', 'mobile') is not null, 'un QR restaurado vuelve a abrir la ficha');
+select tests.assert((select count(*) from public.admin_audit_log where action = 'qr.restore' and target_id = :'qr_luna') = 1, 'la restauración queda en la auditoría');
+
+-- (f) Soporte
+select id as t1 from public.support_tickets where subject = 'Consulta QR' \gset
+select tests.login(:ADM);
+select tests.assert((select user_email from public.admin_list_tickets() where id = :'t1') = 'a@test.local', 'admin ve quién escribió el ticket');
+select tests.assert((select count(*) from public.admin_list_tickets('closed')) = 0, 'filtro de tickets por estado');
+select public.admin_update_ticket(:'t1', 'in_progress', '  Estamos revisándolo.  ');
+reset role;
+select tests.assert((select status::text || '|' || admin_note from public.support_tickets where id = :'t1') = 'in_progress|Estamos revisándolo.', 'el ticket guarda estado y respuesta');
+select tests.login(:A);
+select tests.assert((select admin_note from public.support_tickets where id = :'t1') = 'Estamos revisándolo.', 'la persona ve la respuesta en su ticket');
+reset role;
+select tests.login(:ADM);
+select public.admin_update_ticket(:'t1', 'closed', null);
+select tests.expect_error('select public.admin_update_ticket(gen_random_uuid(), ''closed'', null)', 'ticket inexistente');
+select tests.expect_error(format('select public.admin_update_ticket(%L, ''closed'', repeat(''x'', 2001))', :'t1'), 'respuesta demasiado larga');
+reset role;
+select tests.assert((select status::text || '|' || admin_note from public.support_tickets where id = :'t1') = 'closed|Estamos revisándolo.', 'cerrar sin respuesta nueva conserva la anterior');
+select tests.assert((select count(*) from public.admin_audit_log where action = 'ticket.update' and target_id = :'t1') = 2, 'cada cambio de ticket queda en la auditoría');
+
+-- (g) Auditoría
+select tests.login(:ADM);
+select tests.assert((select count(*) from public.admin_list_audit()) >= 7, 'admin consulta la auditoría');
+select tests.assert((select count(*) from public.admin_list_audit('account.suspend')) = 1, 'filtro por tipo de acción');
+select tests.assert((select admin_email from public.admin_list_audit('account.suspend')) = 'admin@test.local', 'la auditoría muestra qué admin actuó');
+select tests.assert((select id from public.admin_list_audit(null, 1, 0)) = (select max(id) from public.admin_audit_log), 'orden: lo más reciente primero');
+reset role;
+
+-- (h) Parámetros
+select tests.login(:ADM);
+select public.admin_update_setting('max_photos_per_animal', '8'::jsonb);
+select tests.expect_error('select public.admin_update_setting(''max_photos_per_animal'', ''0''::jsonb)', 'parámetro por debajo del mínimo');
+select tests.expect_error('select public.admin_update_setting(''max_photos_per_animal'', ''21''::jsonb)', 'parámetro por encima del máximo');
+select tests.expect_error('select public.admin_update_setting(''max_photos_per_animal'', ''"abc"''::jsonb)', 'parámetro de texto rechazado');
+select tests.expect_error('select public.admin_update_setting(''max_photos_per_animal'', ''true''::jsonb)', 'parámetro booleano rechazado');
+select tests.expect_error('select public.admin_update_setting(''max_photos_per_animal'', ''1.5''::jsonb)', 'parámetro decimal rechazado');
+select tests.expect_error('select public.admin_update_setting(''max_photos_per_animal'', ''-3''::jsonb)', 'parámetro negativo rechazado');
+select tests.expect_error('select public.admin_update_setting(''max_photos_per_animal'', ''1000000''::jsonb)', 'parámetro enorme rechazado');
+select tests.expect_error('select public.admin_update_setting(''clave_inventada'', ''5''::jsonb)', 'clave desconocida rechazada');
+reset role;
+select tests.assert(public.get_setting_int('max_photos_per_animal', 6) = 8, 'el parámetro se aplica en el sistema');
+select tests.assert((select (detail ->> 'from') || '>' || (detail ->> 'to') from public.admin_audit_log where action = 'setting.update' and target_id = 'max_photos_per_animal') = '6>8', 'la auditoría guarda el valor anterior y el nuevo');
+select tests.assert((select updated_by from public.app_settings where key = 'max_photos_per_animal') = :ADM, 'se registra quién cambió el parámetro');
+select tests.login(:ADM);
+select public.admin_update_setting('max_photos_per_animal', '6'::jsonb);
+reset role;
+
+-- (i) Errores del sistema
+select tests.login(:ADM);
+select tests.assert((select count(*) from public.error_logs) >= 3, 'admin consulta los errores del sistema');
+reset role;
+select tests.login(:A);
+select tests.assert((select count(*) from public.error_logs) = 0, 'un usuario común no ve los errores del sistema');
+reset role;
+select public.purge_expired_data();
+select tests.assert((select count(*) from public.error_logs where message = 'error viejo') = 0 and (select count(*) from public.error_logs where message = 'prueba uno') = 1, 'la purga elimina errores vencidos y conserva los recientes');
 
 \echo '--- 11. Almacenamiento ---'
 select tests.login(:A);

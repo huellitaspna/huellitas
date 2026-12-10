@@ -63,6 +63,11 @@ Deno.serve((req) =>
       const { data, error } = await supabase.rpc(fn, args);
       return { data, error: error ? { message: error.message } : null };
     },
-    log: (msg, err) => console.error(msg, err instanceof Error ? err.message : err),
+    log: (msg, err) => {
+      const detail = err instanceof Error ? err.message : String(err ?? '');
+      console.error(msg, detail);
+      // Queda disponible en el panel de administración (mejor esfuerzo: nunca debe romper la respuesta).
+      supabase.from('error_logs').insert({ source: 'share-location', message: `${msg}: ${detail}`.slice(0, 2000) }).then(() => {}, () => {});
+    },
   }),
 );

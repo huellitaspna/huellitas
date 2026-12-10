@@ -23,6 +23,11 @@ Deno.serve((req) =>
       const { data } = await supabase.storage.from('animal-photos').createSignedUrls(paths, 600);
       return (data ?? []).map((d) => d.signedUrl).filter((u): u is string => Boolean(u));
     },
-    log: (msg, err) => console.error(msg, err instanceof Error ? err.message : err),
+    log: (msg, err) => {
+      const detail = err instanceof Error ? err.message : String(err ?? '');
+      console.error(msg, detail);
+      // Queda disponible en el panel de administración (mejor esfuerzo: nunca debe romper la respuesta).
+      supabase.from('error_logs').insert({ source: 'public-profile', message: `${msg}: ${detail}`.slice(0, 2000) }).then(() => {}, () => {});
+    },
   }),
 );

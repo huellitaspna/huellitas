@@ -507,6 +507,28 @@ export type Database = {
           },
         ]
       }
+      rate_limits: {
+        Row: {
+          bucket: string
+          hash: string
+          hits: number
+          window_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          bucket: string
+          hash: string
+          hits?: number
+          window_start: string
+        }
+        Update: {
+          bucket?: string
+          hash?: string
+          hits?: number
+          window_start?: string
+        }
+        Relationships: []
+      }
       scan_events: {
         Row: {
           abuse_hash: string | null
@@ -552,6 +574,7 @@ export type Database = {
       }
       shared_locations: {
         Row: {
+          abuse_hash: string | null
           accuracy_m: number | null
           animal_id: string
           id: string
@@ -565,6 +588,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          abuse_hash?: string | null
           accuracy_m?: number | null
           animal_id: string
           id?: string
@@ -577,6 +601,7 @@ export type Database = {
           shared_at?: string
         }
         Update: {
+          abuse_hash?: string | null
           accuracy_m?: number | null
           animal_id?: string
           id?: string
@@ -709,6 +734,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      get_public_profile: {
+        Args: { p_abuse_hash: string; p_code: string; p_device_kind: string }
+        Returns: Json
+      }
       get_setting_int: {
         Args: { p_default: number; p_key: string }
         Returns: number
@@ -719,9 +748,34 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      rate_limit_count: {
+        Args: { p_bucket: string; p_hash: string; p_window_seconds: number }
+        Returns: number
+      }
+      rate_limit_hit: {
+        Args: {
+          p_bucket: string
+          p_hash: string
+          p_max: number
+          p_window_seconds: number
+        }
+        Returns: boolean
+      }
       replace_my_qr: {
         Args: { p_animal_id: string; p_reason?: string }
         Returns: string
+      }
+      submit_shared_location: {
+        Args: {
+          p_abuse_hash: string
+          p_accuracy: number
+          p_code: string
+          p_kind: Database["public"]["Enums"]["location_kind"]
+          p_lat: number
+          p_lng: number
+          p_text: string
+        }
+        Returns: Json
       }
     }
     Enums: {
