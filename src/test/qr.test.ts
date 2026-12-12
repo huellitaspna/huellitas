@@ -20,6 +20,15 @@ describe('URL del QR', () => {
   });
 });
 
+describe('despliegue en subcarpeta (GitHub Pages de proyecto)', () => {
+  it('la URL del QR conserva la subcarpeta', () => {
+    expect(buildQrUrl(CODE, 'https://huellitaspna.github.io/huellitas')).toBe(`https://huellitaspna.github.io/huellitas/a/#${CODE}`);
+  });
+  it('github.io se considera provisorio aunque tenga subcarpeta', () => {
+    expect(isProvisionalBase('https://huellitaspna.github.io/huellitas')).toBe(true);
+  });
+});
+
 describe('imagen del QR', () => {
   const url = buildQrUrl(CODE, 'https://huella.example.com');
 

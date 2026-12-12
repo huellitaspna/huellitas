@@ -6,6 +6,7 @@ const LINKS = [
   { to: '/admin', end: true, label: 'Resumen' },
   { to: '/admin/usuarios', end: false, label: 'Usuarios' },
   { to: '/admin/qr', end: false, label: 'Códigos QR' },
+  { to: '/admin/guia', end: false, label: 'Guía' },
   { to: '/admin/soporte', end: false, label: 'Soporte' },
   { to: '/admin/errores', end: false, label: 'Errores' },
   { to: '/admin/auditoria', end: false, label: 'Auditoría' },

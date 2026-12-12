@@ -245,7 +245,7 @@ describe('coherencia con la base de datos', () => {
     for (const [key, min, max] of found) expect(SETTING_META[key], key).toMatchObject({ min, max });
   });
   it('toda acción de auditoría que escribe la base tiene etiqueta en la app', () => {
-    const actions = [...sql.matchAll(/'((?:account|qr|ticket|setting)\.[a-z]+)'/g)].map((m) => m[1]);
+    const actions = [...sql.matchAll(/'((?:account|qr|ticket|setting|ad)\.[a-z]+)'/g)].map((m) => m[1]);
     expect(new Set(actions).size).toBeGreaterThanOrEqual(6);
     for (const a of new Set(actions)) expect(AUDIT_LABEL[a], a).toBeTruthy();
   });

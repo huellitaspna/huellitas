@@ -1,0 +1,6 @@
+.wrap { position: relative; display: flex; flex-direction: column; gap: 6px; }
+.label { font-weight: 700; font-size: 15px; }
+.list { position: absolute; z-index: 30; left: 0; right: 0; top: 78px; margin: 0; padding: 6px; list-style: none; background: #fff; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); box-shadow: var(--shadow); max-height: 320px; overflow-y: auto; }
+.opt { display: flex; flex-direction: column; padding: 10px 12px; border-radius: 10px; cursor: pointer; font-weight: 600; }
+.opt:hover, .active { background: var(--sage-100); }
+.meta { font-size: 12px; font-weight: 500; color: var(--muted); }

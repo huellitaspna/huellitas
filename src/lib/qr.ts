@@ -1,4 +1,5 @@
 import QRCode from 'qrcode';
+import { BASE } from './appUrl';
 
 const DARK = '#1e2812';
 const LIGHT = '#ffffff';
@@ -6,7 +7,7 @@ const LIGHT = '#ffffff';
 /** Dirección base del QR. Definir VITE_PUBLIC_BASE_URL con el dominio definitivo antes de imprimir chapitas. */
 export function publicBaseUrl(): string {
   const fromEnv = (import.meta.env.VITE_PUBLIC_BASE_URL as string | undefined)?.trim();
-  return (fromEnv || window.location.origin).replace(/\/+$/, '');
+  return (fromEnv || `${window.location.origin}${BASE}`).replace(/\/+$/, '');
 }
 
 /** El código va después del # para que nunca llegue al servidor de hosting ni a registros de acceso. */

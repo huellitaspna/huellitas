@@ -10,7 +10,7 @@ function toBlob(canvas: HTMLCanvasElement, type: string, quality: number): Promi
  * Reduce y recomprime la foto en el navegador (WebP, o JPEG si no hay soporte).
  * Además de ahorrar datos, elimina los metadatos EXIF (ubicación GPS de la foto).
  */
-export async function prepareImage(file: File): Promise<Blob> {
+export async function prepareImage(file: File, maxSide: number = MAX_SIDE): Promise<Blob> {
   if (!file.type.startsWith('image/')) throw new Error('El archivo no es una imagen.');
   if (file.size > MAX_INPUT_BYTES) throw new Error('La imagen es demasiado pesada (máximo 20 MB).');
 
@@ -20,7 +20,7 @@ export async function prepareImage(file: File): Promise<Blob> {
   } catch {
     throw new Error('No pudimos leer esa imagen. Probá con un JPG o PNG.');
   }
-  const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(bitmap.width * scale);
   canvas.height = Math.round(bitmap.height * scale);

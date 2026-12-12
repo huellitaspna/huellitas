@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
+import { appUrl } from '../../lib/appUrl';
 import { humanizeAuthError } from '../../lib/errors';
 import { isValidEmail, validatePassword, type FieldErrors } from '../../lib/validation';
 import { Alert, Button, CheckField, TextField } from '../../components/ui';
@@ -40,7 +41,7 @@ export default function Register() {
       password: v.password,
       options: {
         data: { full_name: v.fullName.trim() },
-        emailRedirectTo: `${window.location.origin}/#/panel`,
+        emailRedirectTo: appUrl('/panel'),
         captchaToken: captcha.token,
       },
     });

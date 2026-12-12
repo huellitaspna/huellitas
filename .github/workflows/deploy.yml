@@ -32,6 +32,8 @@ jobs:
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
           VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
           VITE_PUBLIC_BASE_URL: ${{ vars.VITE_PUBLIC_BASE_URL }}
+          # Vacía = se detecta sola (usuario.github.io/repo -> /repo/). Con dominio propio, definirla como '/'.
+          VITE_BASE_PATH: ${{ vars.VITE_BASE_PATH }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

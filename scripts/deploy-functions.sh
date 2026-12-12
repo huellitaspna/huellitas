@@ -6,3 +6,4 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 supabase functions deploy public-profile --no-verify-jwt
 supabase functions deploy share-location --no-verify-jwt
+supabase functions deploy directory --no-verify-jwt

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
+import { appUrl } from '../../lib/appUrl';
 import { humanizeAuthError } from '../../lib/errors';
 import { Alert, Button } from '../../components/ui';
 import { AuthShell } from './AuthShell';
@@ -13,7 +14,7 @@ export default function VerifyEmail() {
   async function resend() {
     if (!email) return;
     setBusy(true);
-    const { error } = await supabase.auth.resend({ type: 'signup', email, options: { emailRedirectTo: `${window.location.origin}/#/panel` } });
+    const { error } = await supabase.auth.resend({ type: 'signup', email, options: { emailRedirectTo: appUrl('/panel') } });
     setBusy(false);
     setMsg(error ? { kind: 'error', text: humanizeAuthError(error) } : { kind: 'success', text: 'Listo, te reenviamos el correo.' });
   }

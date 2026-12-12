@@ -1,5 +1,7 @@
 import { supabase } from './supabase';
 import type { AnimalStatus } from '../types';
+import { prepareImage } from './image';
+import type { AdPayload, AdminAd } from './adForm';
 
 /** Llama a una función de la base. Todas verifican el rol de administrador por dentro. */
 async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
@@ -71,6 +73,9 @@ export const AUDIT_LABEL: Record<string, string> = {
   'qr.restore': 'Restauró un código QR',
   'ticket.update': 'Actualizó una solicitud de soporte',
   'setting.update': 'Cambió un parámetro',
+  'ad.create': 'Creó un aviso de la guía',
+  'ad.update': 'Editó un aviso de la guía',
+  'ad.delete': 'Eliminó un aviso de la guía',
 };
 
 // ---------- Errores del sistema (lectura directa: la política solo lo permite a administradores) ----------
@@ -102,3 +107,27 @@ export async function listSettings(): Promise<SettingRow[]> {
     .filter((r) => r.key in SETTING_META).map((r) => ({ key: r.key, value: Number(r.value), updated_at: r.updated_at }));
 }
 export const updateSetting = (key: string, value: number) => rpc<void>('admin_update_setting', { p_key: key, p_value: value });
+
+// ---------- Guía de servicios ----------
+export type AdState = 'active' | 'expiring' | 'expired' | 'paused';
+export const listAds = (state: AdState | '', category: string, search: string, limit: number, offset: number) =>
+  rpc<AdminAd[]>('admin_list_ads', { p_state: state || null, p_category: category || null, p_search: search.trim() || null, p_limit: limit, p_offset: offset });
+export const saveAd = (id: string, data: AdPayload) => rpc<string>('admin_save_ad', { p_id: id, p_data: data });
+/** Devuelve la ruta del logo (si tenía) para eliminar el archivo. */
+export const deleteAd = (id: string) => rpc<string | null>('admin_delete_ad', { p_id: id });
+export interface DirectorySummary { live: number; expiring_7d: number; expired: number; paused: number }
+export const directorySummary = () => rpc<DirectorySummary | null>('admin_directory_summary');
+
+const LOGO_BUCKET = 'ad-logos';
+/** Sube el logo (reducido a 512 px) a la carpeta del aviso y devuelve su ruta. */
+export async function uploadAdLogo(adId: string, file: File): Promise<string> {
+  const blob = await prepareImage(file, 512);
+  const path = `${adId}/${crypto.randomUUID()}.${blob.type === 'image/webp' ? 'webp' : 'jpg'}`;
+  const { error } = await supabase.storage.from(LOGO_BUCKET).upload(path, blob, { contentType: blob.type, cacheControl: '31536000', upsert: false });
+  if (error) throw error;
+  return path;
+}
+export async function removeAdLogo(path: string): Promise<void> {
+  await supabase.storage.from(LOGO_BUCKET).remove([path]);
+}
+export const adLogoUrl = (path: string) => supabase.storage.from(LOGO_BUCKET).getPublicUrl(path).data.publicUrl;

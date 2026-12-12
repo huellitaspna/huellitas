@@ -95,6 +95,7 @@ export function QrTab({ animal, justCreated = false }: { animal: Animal; justCre
           </div>
         </div>
         <p className="field-hint" style={{ margin: 0 }}>El SVG es vectorial: es el formato ideal para enviar a grabar o imprimir en cualquier tamaño.</p>
+        <p className="field-hint" style={{ margin: 0 }}>¿Dónde lo mando a grabar? <a href="#/guia?categoria=chapitas">Mirá la guía de servicios</a>.</p>
       </section>
 
       <section className="stack" aria-labelledby="pr-title">

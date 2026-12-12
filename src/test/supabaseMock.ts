@@ -34,5 +34,5 @@ export const supabaseMock = {
     chain.then = (res: (v: unknown) => void) => res({ data: [], error: null });
     return chain;
   }),
-  storage: { from: () => ({ createSignedUrl: async () => ({ data: null, error: null }), remove: async () => ({ error: null }), upload: async () => ({ error: null }) }) },
+  storage: { from: () => ({ getPublicUrl: (p: string) => ({ data: { publicUrl: `https://cdn.test/${p}` } }), createSignedUrl: async () => ({ data: null, error: null }), remove: async () => ({ error: null }), upload: async () => ({ error: null }) }) },
 };

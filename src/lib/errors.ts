@@ -1,3 +1,4 @@
+import { AD_FIELD_LABEL } from './adFieldLabels';
 interface MaybeDbError {
   message?: string;
   code?: string;
@@ -18,6 +19,8 @@ export function humanizeError(e: unknown): string {
   if (msg.includes('reason_required')) return 'Escribí un motivo (entre 3 y 300 caracteres).';
   if (msg.includes('animal_has_active_qr')) return 'Ese animal ya tiene otro código activo. Suspendé el actual antes de restaurar este.';
   if (msg.includes('invalid_state')) return 'Esa acción ya no corresponde porque el estado cambió. Actualizá la lista.';
+  const field = /invalid_value:([a-z_]+)/.exec(msg)?.[1];
+  if (field) return `Revisá este dato: ${AD_FIELD_LABEL[field] ?? field}.`;
   if (msg.includes('invalid_value')) return 'El valor está fuera del rango permitido.';
   if (msg.includes('unknown_setting')) return 'Ese parámetro no existe.';
   if (msg.includes('not_found')) return 'No encontramos ese registro.';

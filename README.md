@@ -1,12 +1,12 @@
 # Plataforma universal de identificación animal (QR)
 
-Estado: **Etapas 1-5 completadas** (planificación, infraestructura, interfaz, identificación, administración). Siguiente: Etapa 6 (pruebas finales y puesta en producción).
+Estado: **Etapas 1-5 completadas** más la **Guía de servicios**. Siguiente: Etapa 6 (pruebas finales y puesta en producción).
 
 ## Estructura
 
 ```
 supabase/migrations/   0001 fundamentos · 0002 tablas · 0003 funciones/triggers · 0004 RLS y permisos
-                       0005 storage · 0006 datos de referencia · 0007 ficha pública y límites de uso · 0008 administración
+                       0005 storage · 0006 datos de referencia · 0007 ficha pública y límites de uso · 0008 administración · 0009 guía de servicios
 supabase/functions/    public-profile y share-location (Edge Functions públicas) + _shared
 scripts/               deploy-functions.sh
 a/index.html           página de la ficha pública (se publica en /a/)
@@ -99,8 +99,8 @@ Regla: **toda migración nueva debe pasar este test antes de aplicarse.** Las fu
 5. Programar `select public.purge_expired_data();` a diario (también limpia los contadores de límite).
 
 ### Pruebas
-- `npm test`: 89 pruebas (validaciones, pantallas, Edge Functions, QR, ficha pública, administración).
-- `npm run db:test:local`: 227 comprobaciones de seguridad y de las funciones SQL (si el script no es ejecutable: `bash supabase/tests/run_local.sh`).
+- `npm test`: 129 pruebas (validaciones, pantallas, Edge Functions, QR, ficha pública, administración).
+- `npm run db:test:local`: 305 comprobaciones de seguridad y de las funciones SQL (si el script no es ejecutable: `bash supabase/tests/run_local.sh`).
 - Una prueba decodifica el QR generado y verifica que contiene exactamente la URL con el código, también con 15 % de daño.
 
 ### Decisiones de esta etapa
@@ -146,3 +146,43 @@ Entrar en `/#/admin` (solo cuentas con rol de administrador; el botón «Adminis
 ### Pendiente
 - **Etapa 6:** pruebas con dispositivos reales (escaneo, llamadas/WhatsApp, permisos de GPS), rendimiento y revisión de accesibilidad.
 - **Sin definir:** dominio, plan B del código escrito y chapita doble (propuesta conversada, no implementada), eliminación de la propia cuenta, textos legales definitivos.
+
+## Despliegue: subcarpeta de GitHub Pages o dominio propio
+
+La app necesita saber **dónde vive** (su «ruta base»):
+
+| Situación | Ruta base | Qué hacer |
+|---|---|---|
+| `npm run dev` (tu computadora) | `/` | Nada. En desarrollo siempre es `/`. |
+| GitHub Pages sin dominio (`usuario.github.io/repo`) | `/repo/` | Nada: GitHub Actions la toma sola del nombre del repositorio. |
+| Dominio propio (`huellita.ar`) | `/` | Crear la variable del repositorio `VITE_BASE_PATH` con el valor `/`. |
+| Otra ruta cualquiera | la que sea | Definir `VITE_BASE_PATH` (ej. `/mi-app/`). |
+
+La ruta base se aplica a los archivos, a los enlaces de los correos de verificación y recuperación, a la dirección grabada en el QR, al service worker y al manifiesto de la PWA.
+
+> **Importante:** mientras uses `github.io`, la pestaña QR avisa en rojo que la dirección es provisoria. **No imprimas chapitas** hasta tener el dominio definitivo y la variable `VITE_PUBLIC_BASE_URL` cargada.
+> `robots.txt` solo funciona en la raíz de un dominio; en una subcarpeta, la ficha pública se protege con su etiqueta `noindex`.
+
+## Guía de servicios (incluido)
+
+Sección pública (`/#/guia`) donde la gente encuentra dónde grabar la chapita, comprar alimento y otros servicios para animales. Es **publicidad**: se marca así en cada aviso.
+
+- **Búsqueda con sugerencias:** al escribir provincia, ciudad o código postal (4 números) se sugieren solo lugares que ya tienen avisos. Ignora tildes y mayúsculas (`parana` encuentra *Paraná*).
+- **Filtros:** provincia (las 24 jurisdicciones), ciudad, código postal y tipo de comercio.
+- **Tarjeta:** categoría, descripción, servicios, dirección, **Llamar**, **WhatsApp**, **Ver en el mapa** (Google Maps, por coordenadas si las cargaste o por dirección) y **Sitio web** (`nofollow sponsored`).
+- **Orden:** primero lo que coincide con el lugar elegido; después los que *envían a todo el país*. Dentro de cada grupo el orden rota en cada visita, para que ningún aviso quede siempre primero.
+- **Cobro manual:** cada aviso tiene «Vigente hasta». Al vencer deja de mostrarse solo. Se renueva con un clic (+1 mes, +3, +12) y se puede pausar sin perder datos. La nota interna (por ejemplo «pagó por transferencia») **nunca** se publica ni se copia a la auditoría.
+- **Administración:** `/#/admin/guia`. El resumen del panel muestra vigentes, por vencer (7 días), vencidos y pausados.
+- **Categorías:** chapitas y grabados, forrajerías, peluquerías y estética, guarderías y hoteles, paseadores y adiestramiento, tiendas y accesorios, otros. *(No se incluyeron veterinarias: tu documento original excluía un directorio veterinario; se puede agregar si lo decidís.)*
+- **Nombre de la sección:** provisorio, «Guía de servicios». Se cambia en un solo lugar: `GUIDE_NAME` en `src/lib/directoryData.ts`.
+- **Seguridad:** el público consulta solo a través de la función `directory` (con límite de consultas); no puede leer las tablas. Los logos van a un bucket público de solo lectura donde únicamente escriben administradores.
+
+### Puesta en marcha
+1. `supabase db push` (aplica `0009_directory.sql`).
+2. `./scripts/deploy-functions.sh` (despliega también `directory`).
+3. Opcional: variable `VITE_ADVERTISE_CONTACT` (un correo o un WhatsApp con `+`) para mostrar «¿Tenés un emprendimiento? Escribinos». Si está vacía, no se muestra nada.
+4. Cargar los primeros avisos desde `/#/admin/guia`.
+
+### Decisiones a revisar
+- Para que los avisos se vean en Google conviene dominio propio y páginas con direcciones normales (hoy la app usa rutas con `#`). Se puede resolver más adelante.
+- Para facturar los cobros y redactar términos para anunciantes conviene consultar a un contador / profesional legal.

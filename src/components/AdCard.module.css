@@ -1,0 +1,17 @@
+.card { display: flex; flex-direction: column; gap: 10px; padding: 18px; }
+.head { display: flex; gap: 14px; align-items: center; }
+.logo { width: 56px; height: 56px; border-radius: 14px; object-fit: cover; border: 1px solid var(--border); background: #fff; flex: none; }
+.logoEmpty { width: 56px; height: 56px; border-radius: 14px; background: var(--sage-100); color: var(--olive-700); display: grid; place-items: center; flex: none; }
+.titles { min-width: 0; }
+.tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; }
+.cat, .ad, .nation { font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; }
+.cat { background: var(--sage-100); color: var(--olive-900); }
+.ad { background: #fff; border: 1px solid var(--border-strong); color: var(--muted); }
+.nation { background: var(--olive-800); color: #fff; }
+.name { margin: 0; font-size: 20px; overflow-wrap: anywhere; }
+.desc, .services, .addr { margin: 0; overflow-wrap: anywhere; }
+.desc { color: var(--ink); }
+.services { font-size: 14px; color: var(--muted); }
+.addr { font-size: 14px; color: var(--muted); display: flex; gap: 6px; align-items: flex-start; }
+.addr svg { flex: none; margin-top: 2px; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { adminStats } from '../../lib/adminApi';
+import { adminStats, directorySummary } from '../../lib/adminApi';
 import { useLoad } from '../../lib/useLoad';
 import { humanizeError } from '../../lib/errors';
 import { fmtDateTime, fmtNum } from '../../lib/format';
@@ -15,6 +15,7 @@ const Row = ({ label, value }: { label: string; value: number }) => (
 
 export default function AdminHome() {
   const { data: s, error, loading, reload } = useLoad(adminStats, []);
+  const guide = useLoad(() => directorySummary().catch(() => null), []);
   if (loading && !s) return <PageLoader />;
   if (error) return <Alert kind="error">{humanizeError(error)}</Alert>;
   if (!s) return null;
@@ -88,6 +89,17 @@ export default function AdminHome() {
           <div className={styles.kv}><span><Link to="/admin/errores">Errores (24 horas)</Link></span><b>{fmtNum(s.operations.errors_24h)}</b></div>
           <Row label="Errores (7 días)" value={s.operations.errors_7d} />
         </section>
+
+        {guide.data && (
+          <section className={`card ${styles.stat}`} aria-label="Guía de servicios">
+            <h2>Guía de servicios</h2>
+            <div className={styles.big}>{fmtNum(guide.data.live)}</div>
+            <div className={styles.sub}>avisos vigentes</div>
+            <div className={styles.kv}><span><Link to="/admin/guia?estado=expiring">Por vencer (7 días)</Link></span><b>{fmtNum(guide.data.expiring_7d)}</b></div>
+            <div className={styles.kv}><span><Link to="/admin/guia?estado=expired">Vencidos</Link></span><b>{fmtNum(guide.data.expired)}</b></div>
+            <Row label="Pausados" value={guide.data.paused} />
+          </section>
+        )}
 
         <section className={`card ${styles.stat}`} aria-label="Animales por tipo">
           <h2>Por tipo de animal</h2>

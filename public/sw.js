@@ -5,6 +5,8 @@
  * - Todo lo que no sea del mismo origen (Supabase, funciones, fotos firmadas) NO se toca ni se guarda.
  */
 const VERSION = 'huella-v1';
+// Ruta base donde vive el service worker ('/' o '/repo/'): funciona en dominio propio y en subcarpeta.
+const BASE = new URL('./', self.location).pathname;
 const PAGES = `${VERSION}-pages`;
 const ASSETS = `${VERSION}-assets`;
 
@@ -31,12 +33,12 @@ self.addEventListener('fetch', (event) => {
           if (res.ok) { const copy = res.clone(); caches.open(PAGES).then((c) => c.put(req, copy)); }
           return res;
         })
-        .catch(() => caches.match(req).then((hit) => hit || caches.match('/'))),
+        .catch(() => caches.match(req).then((hit) => hit || caches.match(BASE))),
     );
     return;
   }
 
-  if (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/')) {
+  if (url.pathname.startsWith(BASE + 'assets/') || url.pathname.startsWith(BASE + 'icons/')) {
     event.respondWith(
       caches.match(req).then((hit) => hit || fetch(req).then((res) => {
         if (res.ok) { const copy = res.clone(); caches.open(ASSETS).then((c) => c.put(req, copy)); }

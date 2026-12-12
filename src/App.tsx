@@ -7,6 +7,7 @@ import Landing from './pages/Landing';
 
 // Todo lo que no es la portada se carga bajo demanda.
 const Legal = lazy(() => import('./pages/Legal'));
+const Directory = lazy(() => import('./pages/Directory'));
 const Login = lazy(() => import('./pages/auth/Login'));
 const Register = lazy(() => import('./pages/auth/Register'));
 const VerifyEmail = lazy(() => import('./pages/auth/VerifyEmail'));
@@ -27,6 +28,7 @@ const AdminSupport = lazy(() => import('./pages/admin/AdminSupport'));
 const AdminErrors = lazy(() => import('./pages/admin/AdminErrors'));
 const AdminAudit = lazy(() => import('./pages/admin/AdminAudit'));
 const AdminSettings = lazy(() => import('./pages/admin/AdminSettings'));
+const AdminDirectory = lazy(() => import('./pages/admin/AdminDirectory'));
 const Account = lazy(() => import('./pages/panel/Account'));
 
 export default function App() {
@@ -34,6 +36,7 @@ export default function App() {
     <Suspense fallback={<PageLoader />}>
       <Routes>
         <Route path="/" element={<Landing />} />
+        <Route path="/guia" element={<Directory />} />
         <Route path="/privacidad" element={<Legal />} />
         <Route path="/terminos" element={<Legal />} />
         <Route element={<RedirectIfAuthed />}>
@@ -60,6 +63,7 @@ export default function App() {
               <Route index element={<AdminHome />} />
               <Route path="usuarios" element={<AdminUsers />} />
               <Route path="qr" element={<AdminQr />} />
+              <Route path="guia" element={<AdminDirectory />} />
               <Route path="soporte" element={<AdminSupport />} />
               <Route path="errores" element={<AdminErrors />} />
               <Route path="auditoria" element={<AdminAudit />} />

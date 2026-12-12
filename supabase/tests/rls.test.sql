@@ -69,7 +69,7 @@ select tests.assert(not exists (
   where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute')), 'anon no puede ejecutar ninguna función de public');
 select tests.assert(not exists (
   select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-  where n.nspname = 'public' and p.proname <> all (array['is_admin','account_is_active','owns_animal','replace_my_qr','admin_stats','admin_list_users','admin_set_account_status','admin_list_qr','admin_suspend_qr','admin_restore_qr','admin_list_tickets','admin_update_ticket','admin_list_audit','admin_update_setting'])
+  where n.nspname = 'public' and p.proname <> all (array['is_admin','account_is_active','owns_animal','replace_my_qr','admin_stats','admin_list_users','admin_set_account_status','admin_list_qr','admin_suspend_qr','admin_restore_qr','admin_list_tickets','admin_update_ticket','admin_list_audit','admin_update_setting','admin_save_ad','admin_list_ads','admin_delete_ad','admin_directory_summary'])
     and has_function_privilege('authenticated', p.oid, 'execute')), 'authenticated solo ejecuta las funciones previstas');
 select tests.assert((select public_bucket from (select public as public_bucket from storage.buckets where id = 'animal-photos') s) = false, 'bucket de fotos es privado');
 
@@ -465,16 +465,161 @@ reset role;
 select public.purge_expired_data();
 select tests.assert((select count(*) from public.error_logs where message = 'error viejo') = 0 and (select count(*) from public.error_logs where message = 'prueba uno') = 1, 'la purga elimina errores vencidos y conserva los recientes');
 
+
+\echo '--- 10d. Guía de servicios ---'
+create function tests.ad(p_name text, p_cat text, p_city text, p_prov text, p_cp text, p_days integer, p_extra jsonb default '{}'::jsonb)
+returns jsonb language sql as $$
+  select jsonb_build_object('business_name', p_name, 'category', p_cat, 'address', 'Calle Falsa 123', 'city', p_city,
+    'province', p_prov, 'postal_code', p_cp, 'phone_e164', '+5493415551234', 'whatsapp', true,
+    'valid_until', ((now() at time zone 'America/Argentina/Buenos_Aires')::date + p_days)::text) || p_extra
+$$;
+select gen_random_uuid() as ad1 \gset
+select gen_random_uuid() as ad2 \gset
+select gen_random_uuid() as ad3 \gset
+select gen_random_uuid() as ad4 \gset
+select gen_random_uuid() as ad5 \gset
+select gen_random_uuid() as ad6 \gset
+select gen_random_uuid() as adx \gset
+
+-- Permisos: ni visitantes ni usuarios leen la tabla ni ejecutan las funciones públicas
+select tests.assert(not has_table_privilege('anon', 'public.directory_ads', 'select') and not has_table_privilege('authenticated', 'public.directory_ads', 'select'), 'directory_ads inaccesible por tabla para visitantes y usuarios');
+select tests.assert(not has_function_privilege('anon', 'public.directory_search(text,text,text,text,text,integer,integer)', 'execute') and not has_function_privilege('authenticated', 'public.directory_search(text,text,text,text,text,integer,integer)', 'execute'), 'directory_search solo para service_role');
+select tests.assert(not has_function_privilege('authenticated', 'public.directory_suggest(text)', 'execute') and not has_function_privilege('authenticated', 'public.directory_facets()', 'execute'), 'directory_suggest y directory_facets solo para service_role');
+select tests.assert(has_function_privilege('service_role', 'public.directory_search(text,text,text,text,text,integer,integer)', 'execute'), 'service_role ejecuta directory_search');
+select tests.login(:A);
+select tests.expect_error(format('select public.admin_save_ad(%L, %L::jsonb)', :'adx', tests.ad('Intruso', 'chapitas', 'Rosario', 'Santa Fe', '2000', 30)::text), 'un usuario común no puede crear avisos');
+select tests.expect_error('select * from public.admin_list_ads()', 'un usuario común no lista avisos');
+select tests.expect_error('select public.admin_delete_ad(gen_random_uuid())', 'un usuario común no borra avisos');
+select tests.expect_error('select public.admin_directory_summary()', 'un usuario común no ve el resumen de la guía');
+select tests.expect_error('select * from public.directory_ads', 'un usuario común no lee la tabla de avisos');
+reset role;
+
+-- Validaciones (cada una debe rechazarse)
+select tests.login(:ADM);
+select tests.expect_error(format('select public.admin_save_ad(%L, %L::jsonb)', :'adx', tests.ad('X', 'chapitas', 'Rosario', 'Santa Fe', '2000', 30)::text), 'nombre demasiado corto');
+select tests.expect_error(format('select public.admin_save_ad(%L, %L::jsonb)', :'adx', tests.ad('Nombre', 'inexistente', 'Rosario', 'Santa Fe', '2000', 30)::text), 'categoría inexistente');
+select tests.expect_error(format('select public.admin_save_ad(%L, %L::jsonb)', :'adx', tests.ad('Nombre', 'chapitas', 'Rosario', 'Atlantis', '2000', 30)::text), 'provincia fuera de la lista');
+select tests.expect_error(format('select public.admin_save_ad(%L, %L::jsonb)', :'adx', tests.ad('Nombre', 'chapitas', 'Rosario', 'Santa Fe', '20000', 30)::text), 'código postal de 5 dígitos rechazado (solo el corto)');
+select tests.expect_error(format('select public.admin_save_ad(%L, %L::jsonb)', :'adx', tests.ad('Nombre', 'chapitas', 'Rosario', 'Santa Fe', 'abcd', 30)::text), 'código postal no numérico rechazado');
+select tests.expect_error(format('select public.admin_save_ad(%L, %L::jsonb)', :'adx', tests.ad('Nombre', 'chapitas', 'Rosario', 'Santa Fe', '2000', 30, '{"phone_e164":"1234"}')::text), 'teléfono sin formato internacional rechazado');
+select tests.expect_error(format('select public.admin_save_ad(%L, %L::jsonb)', :'adx', tests.ad('Nombre', 'chapitas', 'Rosario', 'Santa Fe', '2000', 30, '{"website":"http://inseguro.com"}')::text), 'sitio web sin https rechazado');
+select tests.expect_error(format('select public.admin_save_ad(%L, %L::jsonb)', :'adx', tests.ad('Nombre', 'chapitas', 'Rosario', 'Santa Fe', '2000', 30, '{"website":"javascript:alert(1)"}')::text), 'sitio web con esquema peligroso rechazado');
+select tests.expect_error(format('select public.admin_save_ad(%L, %L::jsonb)', :'adx', tests.ad('Nombre', 'chapitas', 'Rosario', 'Santa Fe', '2000', 30, '{"latitude":-32.9}')::text), 'latitud sin longitud rechazada');
+select tests.expect_error(format('select public.admin_save_ad(%L, %L::jsonb)', :'adx', tests.ad('Nombre', 'chapitas', 'Rosario', 'Santa Fe', '2000', 30, '{"latitude":120,"longitude":0}')::text), 'coordenadas fuera de rango rechazadas');
+select tests.expect_error(format('select public.admin_save_ad(%L, %L::jsonb)', :'adx', tests.ad('Nombre', 'chapitas', 'Rosario', 'Santa Fe', '2000', 30, '{"latitude":"abc","longitude":"def"}')::text), 'coordenadas de texto rechazadas');
+select tests.expect_error(format('select public.admin_save_ad(%L, %L::jsonb)', :'adx', (tests.ad('Nombre', 'chapitas', 'Rosario', 'Santa Fe', '2000', 30) || '{"valid_until":"2026-02-31"}')::text), 'fecha de vigencia inexistente rechazada');
+select tests.expect_error(format('select public.admin_save_ad(%L, %L::jsonb)', :'adx', (tests.ad('Nombre', 'chapitas', 'Rosario', 'Santa Fe', '2000', 30) - 'valid_until')::text), 'la vigencia es obligatoria');
+select tests.expect_error(format('select public.admin_save_ad(%L, %L::jsonb)', :'adx', (tests.ad('Nombre', 'chapitas', 'Rosario', 'Santa Fe', '2000', 30) || '{"valid_until":"2099-01-01"}')::text), 'vigencia absurdamente lejana rechazada');
+select tests.expect_error(format('select public.admin_save_ad(%L, %L::jsonb)', :'adx', tests.ad('Nombre', 'chapitas', 'Rosario', 'Santa Fe', '2000', 30, '{"logo_path":"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa/x.webp"}')::text), 'el logo debe estar en la carpeta del propio aviso');
+select tests.expect_error(format('select public.admin_save_ad(%L, %L::jsonb)', :'adx', tests.ad('Nombre', 'chapitas', 'Rosario', 'Santa Fe', '2000', 30, jsonb_build_object('description', repeat('x', 301)))::text), 'descripción demasiado larga rechazada');
+select tests.expect_error(format('select public.admin_save_ad(null, %L::jsonb)', tests.ad('Nombre', 'chapitas', 'Rosario', 'Santa Fe', '2000', 30)::text), 'identificador nulo rechazado');
+reset role;
+select tests.assert((select count(*) from public.directory_ads) = 0, 'ningún aviso inválido llegó a guardarse');
+
+-- Alta de avisos (como administrador)
+select tests.login(:ADM);
+select public.admin_save_ad(:'ad1', tests.ad('Grabados Rosario', 'chapitas', 'Rosario', 'Santa Fe', '2000', 30, '{"latitude":-32.9442,"longitude":-60.6505,"website":"https://grabados.example.com","admin_note":"Pagó por transferencia 05/12","description":"Grabado láser de chapitas","services":"Chapitas, medallas"}'));
+select public.admin_save_ad(:'ad2', tests.ad('Forrajería El Campo', 'forrajeria', 'Rosario', 'Santa Fe', '2002', 30));
+select public.admin_save_ad(:'ad3', tests.ad('Chapas Litoral', 'chapitas', 'Paraná', 'Entre Ríos', '3100', 30, '{"ships_nationwide":true}'));
+select public.admin_save_ad(:'ad4', tests.ad('Peluquería Canina Sol', 'peluqueria', 'Santa Fe', 'Santa Fe', '3000', 3));
+select public.admin_save_ad(:'ad5', tests.ad('Grabados Córdoba', 'chapitas', 'Córdoba', 'Córdoba', '5000', -1));
+select public.admin_save_ad(:'ad6', tests.ad('Aviso Pausado', 'otros', 'Rosario', 'Santa Fe', '2000', 30, '{"active":false}'));
+reset role;
+select tests.assert((select count(*) from public.directory_ads) = 6, 'se crean los 6 avisos válidos');
+select tests.assert((select city_norm from public.directory_ads where id = :'ad3') = 'parana', 'la ciudad se normaliza (sin tildes, minúsculas)');
+
+-- Búsqueda pública (la ejecuta service_role vía Edge Function)
+select public.directory_search(null, null, null, null, 'semilla', 20, 0)::text as r_all \gset
+select tests.assert(((:'r_all')::jsonb ->> 'total')::int = 4, 'sin filtros: solo avisos vigentes y activos (no el vencido ni el pausado)');
+select tests.assert(:'r_all' not like '%Córdoba%' and :'r_all' not like '%Pausado%', 'vencidos y pausados no se publican');
+select tests.assert(:'r_all' not like '%transferencia%' and not ((:'r_all')::jsonb -> 'items' -> 0 ?| array['admin_note', 'valid_until', 'active', 'created_by', 'city_norm', 'updated_at']), 'la nota interna, la vigencia y el estado de pago nunca salen');
+select tests.assert((:'r_all')::jsonb #>> '{items,0,phone}' like '+%' and (select bool_and(i ->> 'category_name' is not null) from jsonb_array_elements((:'r_all')::jsonb -> 'items') i), 'cada aviso trae teléfono y nombre de categoría');
+
+select public.directory_search('Santa Fe', null, null, null, 's', 20, 0)::text as r_sf \gset
+select tests.assert(((:'r_sf')::jsonb ->> 'total')::int = 4, 'provincia: 3 locales + 1 que envía a todo el país');
+select tests.assert((:'r_sf')::jsonb #>> '{items,-1,id}' = :'ad3' and (:'r_sf')::jsonb #>> '{items,-1,local}' = 'false', 'los que envían a todo el país van después de los locales y se marcan');
+select tests.assert((select bool_and((i ->> 'local')::boolean) from jsonb_array_elements((:'r_sf')::jsonb -> 'items') i where i ->> 'id' <> :'ad3'), 'los primeros son los locales');
+select tests.assert(((public.directory_search(null, 'rosa', null, null, 's', 20, 0))::jsonb ->> 'total')::int = 3, 'ciudad por prefijo y sin distinguir mayúsculas: 2 de Rosario + 1 nacional');
+select tests.assert((public.directory_search(null, 'PARANA', null, null, 's', 20, 0)::jsonb #>> '{items,0,name}') = 'Chapas Litoral', 'sin tildes: "PARANA" encuentra Paraná');
+select tests.assert(((public.directory_search(null, null, '2000', null, 's', 20, 0))::jsonb ->> 'total')::int = 2, 'código postal: 1 local + 1 nacional');
+select tests.assert(((public.directory_search(null, null, 'CP 2002', null, 's', 20, 0))::jsonb ->> 'total')::int = 2, 'el código postal tolera texto alrededor');
+select tests.assert(((public.directory_search('Santa Fe', null, null, 'forrajeria', 's', 20, 0))::jsonb ->> 'total')::int = 1, 'categoría + provincia');
+select tests.assert(((public.directory_search(null, null, null, 'forrajeria', 's', 20, 0))::jsonb ->> 'total')::int = 1, 'solo categoría');
+select tests.assert(((public.directory_search(null, '%', null, null, 's', 20, 0))::jsonb ->> 'total')::int = 1 and (public.directory_search(null, '%', null, null, 's', 20, 0))::jsonb #>> '{items,0,id}' = :'ad3', 'los comodines escritos por la persona no listan todo (solo queda el nacional)');
+select tests.assert(((public.directory_search(null, null, null, null, 's', 1, 1))::jsonb ->> 'total')::int = 4 and jsonb_array_length((public.directory_search(null, null, null, null, 's', 1, 1))::jsonb -> 'items') = 1, 'paginación: total completo y una sola página');
+select tests.assert(jsonb_array_length((public.directory_search(null, null, null, null, 's', 9999, 0))::jsonb -> 'items') = 4 and jsonb_array_length((public.directory_search(null, null, null, null, 's', -5, -3))::jsonb -> 'items') = 1, 'límites de página saneados');
+select tests.assert((public.directory_search(null, null, null, null, 'a', 20, 0)::jsonb -> 'items') = (public.directory_search(null, null, null, null, 'a', 20, 0)::jsonb -> 'items'), 'misma semilla, mismo orden');
+select tests.assert(exists (select 1 from generate_series(1, 30) g where (public.directory_search(null, null, null, null, 'x' || g, 20, 0)::jsonb #>> '{items,0,id}') <> (public.directory_search(null, null, null, null, 'y', 20, 0)::jsonb #>> '{items,0,id}')), 'semillas distintas rotan el orden');
+
+-- Sugerencias mientras se escribe (solo lugares con avisos vigentes)
+select tests.assert((public.directory_suggest('rosa')::jsonb) @> '[{"kind":"city","city":"Rosario","province":"Santa Fe","count":2}]'::jsonb, 'sugiere "Rosario" al escribir "rosa" (con cantidad, sin contar el aviso pausado)');
+select tests.assert((public.directory_suggest('santa')::jsonb) @> '[{"kind":"province","province":"Santa Fe"}]'::jsonb and (public.directory_suggest('santa')::jsonb) @> '[{"kind":"city","city":"Santa Fe"}]'::jsonb and (public.directory_suggest('santa')::jsonb #>> '{0,kind}') = 'province', '"santa" sugiere la provincia (primero) y la ciudad de Santa Fe');
+select tests.assert((public.directory_suggest('ent')::jsonb) @> '[{"kind":"province","province":"Entre Ríos"}]'::jsonb, 'sugiere provincias con tilde al escribir sin ella');
+select tests.assert((public.directory_suggest('parana')::jsonb) @> '[{"kind":"city","city":"Paraná"}]'::jsonb, '"parana" sugiere Paraná');
+select tests.assert(public.directory_suggest('cordoba')::jsonb = '[]'::jsonb, 'no sugiere lugares cuyo único aviso está vencido');
+select tests.assert((public.directory_suggest('20')::jsonb) @> '[{"kind":"postal","postal":"2000","count":1},{"kind":"postal","postal":"2002","count":1}]'::jsonb, 'sugiere códigos postales con avisos vigentes');
+select tests.assert(public.directory_suggest('r')::jsonb = '[]'::jsonb and public.directory_suggest('')::jsonb = '[]'::jsonb and public.directory_suggest(null)::jsonb = '[]'::jsonb, 'con menos de 2 caracteres no sugiere');
+select tests.assert(public.directory_suggest('%%')::jsonb = '[]'::jsonb and public.directory_suggest(repeat('a', 41))::jsonb = '[]'::jsonb, 'comodines y textos enormes no sugieren nada');
+
+-- Filtros disponibles
+select public.directory_facets()::text as facets \gset
+select tests.assert(((:'facets')::jsonb ->> 'total')::int = 4, 'facetas: total de avisos vigentes');
+select tests.assert((:'facets')::jsonb -> 'provinces' = '[{"name":"Entre Ríos","count":1},{"name":"Santa Fe","count":3}]'::jsonb, 'facetas: solo provincias con avisos vigentes');
+select tests.assert((select (c ->> 'count')::int from jsonb_array_elements((:'facets')::jsonb -> 'categories') c where c ->> 'slug' = 'chapitas') = 2, 'facetas: cantidad por categoría (el vencido no cuenta)');
+
+-- Administración de avisos
+select tests.login(:ADM);
+select tests.assert((select count(*) from public.admin_list_ads()) = 6, 'admin lista todos los avisos');
+select tests.assert((select count(*) from public.admin_list_ads('active')) = 4 and (select count(*) from public.admin_list_ads('expiring')) = 1 and (select count(*) from public.admin_list_ads('expired')) = 1 and (select count(*) from public.admin_list_ads('paused')) = 1, 'filtro por estado: vigentes, por vencer, vencidos y pausados');
+select tests.assert((select days_left from public.admin_list_ads() where id = :'ad4') = 3, 'se informa cuántos días le quedan a cada aviso');
+select tests.assert((select count(*) from public.admin_list_ads(null, 'chapitas')) = 3 and (select count(*) from public.admin_list_ads(null, null, 'CORDOBA')) = 1, 'filtro por categoría y búsqueda sin tildes');
+select tests.assert((select admin_note from public.admin_list_ads() where id = :'ad1') like 'Pagó%', 'admin sí ve la nota interna');
+select tests.assert((public.admin_directory_summary()) = '{"live":4,"expiring_7d":1,"expired":1,"paused":1}'::jsonb, 'resumen: vigentes, por vencer, vencidos y pausados');
+-- pausar, reactivar, mover de ciudad y renovar
+select public.admin_save_ad(:'ad1', tests.ad('Grabados Rosario', 'chapitas', 'Rosario', 'Santa Fe', '2000', 30, '{"active":false}'));
+reset role;
+select tests.assert(((public.directory_search(null, null, null, null, 's', 20, 0))::jsonb ->> 'total')::int = 3, 'un aviso pausado deja de publicarse al instante');
+select tests.login(:ADM);
+select public.admin_save_ad(:'ad1', tests.ad('Grabados Rosario', 'chapitas', 'Funes', 'Santa Fe', '2000', 30, ('{"logo_path":"' || :'ad1' || '/logo.webp"}')::jsonb));
+select public.admin_save_ad(:'ad5', tests.ad('Grabados Córdoba', 'chapitas', 'Córdoba', 'Córdoba', '5000', 30));
+reset role;
+select tests.assert(((public.directory_search(null, null, null, null, 's', 20, 0))::jsonb ->> 'total')::int = 5, 'reactivar y renovar vigencia vuelve a publicar');
+select tests.assert((public.directory_suggest('fun')::jsonb) @> '[{"kind":"city","city":"Funes"}]'::jsonb and (public.directory_suggest('cordoba')::jsonb) @> '[{"kind":"city","city":"Córdoba"}]'::jsonb, 'las sugerencias se actualizan al cambiar la ciudad o renovar');
+select tests.assert((public.directory_search('Santa Fe', 'funes', null, null, 's', 20, 0)::jsonb #>> '{items,0,logo_path}') = :'ad1' || '/logo.webp', 'el logo viaja con el aviso');
+
+-- Logos: solo administradores escriben en el bucket
+select tests.assert((select public from storage.buckets where id = 'ad-logos') = true, 'el bucket de logos es de lectura pública');
+select tests.login(:ADM);
+insert into storage.objects (bucket_id, name) values ('ad-logos', :'ad1' || '/logo.webp');
+reset role;
+select tests.login(:A);
+select tests.expect_error(format('insert into storage.objects (bucket_id, name) values (''ad-logos'', %L)', :'ad1' || '/falso.webp'), 'un usuario común no sube logos');
+select tests.expect_rows(format('delete from storage.objects where name = %L', :'ad1' || '/logo.webp'), 0, 'un usuario común no borra logos');
+reset role;
+set local role anon;
+select tests.expect_error(format('insert into storage.objects (bucket_id, name) values (''ad-logos'', %L)', :'ad1' || '/falso.webp'), 'un visitante no sube logos');
+reset role;
+
+-- Borrado y auditoría
+select tests.login(:ADM);
+select tests.assert(public.admin_delete_ad(:'ad6') is null, 'borrar devuelve la ruta del logo (vacía si no tenía)');
+select tests.assert(public.admin_delete_ad(:'ad1') = :'ad1' || '/logo.webp', 'borrar devuelve la ruta del logo para eliminar el archivo');
+select tests.expect_error(format('select public.admin_delete_ad(%L)', :'ad6'), 'borrar un aviso inexistente da error');
+reset role;
+select tests.assert((select count(*) from public.admin_audit_log where action = 'ad.create') = 6, 'cada alta queda en la auditoría');
+select tests.assert((select count(*) from public.admin_audit_log where action = 'ad.update') = 3 and (select count(*) from public.admin_audit_log where action = 'ad.delete') = 2, 'ediciones y bajas quedan en la auditoría');
+select tests.assert(not exists (select 1 from public.admin_audit_log where action like 'ad.%' and (detail ? 'admin_note' or detail::text like '%transferencia%')), 'la nota interna nunca se copia a la auditoría');
+
 \echo '--- 11. Almacenamiento ---'
 select tests.login(:A);
 insert into storage.objects (bucket_id, name) values ('animal-photos', :A || '/' || :'luna' || '/principal.webp');
 select tests.expect_error(format('insert into storage.objects (bucket_id, name) values (''animal-photos'', %L)', :B || '/' || :'rex' || '/x.webp'), 'A no sube archivos a la carpeta de B');
 select tests.expect_error(format('insert into storage.objects (bucket_id, name) values (''animal-photos'', %L)', :A || '/' || :'rex' || '/x.webp'), 'A no sube archivos a un animal ajeno');
 select tests.expect_error(format('insert into storage.objects (bucket_id, name) values (''animal-photos'', %L)', :A || '/principal.webp'), 'ruta sin carpeta de animal rechazada');
-select tests.assert((select count(*) from storage.objects) = 1, 'A ve sus archivos');
+select tests.assert((select count(*) from storage.objects where bucket_id = 'animal-photos') = 1, 'A ve sus fotos (y solo las suyas)');
 reset role;
 select tests.login(:B);
-select tests.assert((select count(*) from storage.objects) = 0, 'B no ve archivos de A');
+select tests.assert((select count(*) from storage.objects where bucket_id = 'animal-photos') = 0, 'B no ve fotos de A');
 select tests.expect_rows(format('delete from storage.objects where name like %L', :A || '%'), 0, 'B no borra archivos de A');
 reset role;
 

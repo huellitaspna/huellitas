@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
+import { appUrl } from '../../lib/appUrl';
 import { humanizeAuthError } from '../../lib/errors';
 import { isValidEmail } from '../../lib/validation';
 import { Alert, Button, TextField } from '../../components/ui';
@@ -21,7 +22,7 @@ export default function ForgotPassword() {
     if (captcha.enabled && !captcha.token) return setError('Esperá a que termine la verificación de seguridad.');
     setBusy(true);
     const { error: err } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${window.location.origin}/#/restablecer`,
+      redirectTo: appUrl('/restablecer'),
       captchaToken: captcha.token,
     });
     setBusy(false);

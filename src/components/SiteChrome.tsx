@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Logo, LinkButton } from './ui';
 import { useAuth } from '../lib/auth';
+import { GUIDE_NAME } from '../lib/directoryData';
 import styles from './SiteChrome.module.css';
 
 export interface NavAnchor { id: string; label: string }
@@ -15,6 +16,7 @@ export function SiteHeader({ anchors = [], onAnchor }: { anchors?: NavAnchor[]; 
           {anchors.map((a) => (
             <button key={a.id} type="button" className={styles.anchor} onClick={() => onAnchor?.(a.id)}>{a.label}</button>
           ))}
+          <Link to="/guia" className={styles.login}>{GUIDE_NAME}</Link>
           {session ? (
             <LinkButton to="/panel" small>Ir a mi panel</LinkButton>
           ) : (
@@ -42,6 +44,7 @@ export function SiteFooter({ onAnchor }: { onAnchor?: (id: string) => void }) {
             <strong>Plataforma</strong>
             {onAnchor && <button type="button" className={styles.anchor} onClick={() => onAnchor('como-funciona')}>Cómo funciona</button>}
             {onAnchor && <button type="button" className={styles.anchor} onClick={() => onAnchor('beneficios')}>Beneficios</button>}
+            <Link to="/guia">{GUIDE_NAME}</Link>
             <Link to="/registro">Crear cuenta</Link>
             <Link to="/login">Iniciar sesión</Link>
           </div>
