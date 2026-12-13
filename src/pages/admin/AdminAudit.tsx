@@ -44,11 +44,11 @@ export default function AdminAudit() {
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.id}>
-                    <td style={{ whiteSpace: 'nowrap' }}>{fmtDateTime(r.created_at)}</td>
-                    <td>{r.admin_email ?? <span className="muted">cuenta eliminada</span>}</td>
-                    <td>{AUDIT_LABEL[r.action] ?? r.action}</td>
-                    <td className={styles.mono}>{r.target_type ? `${r.target_type}:${(r.target_id ?? '').slice(0, 8)}` : '—'}</td>
-                    <td style={{ overflowWrap: 'anywhere' }}>{describeDetail(r)}</td>
+                    <td data-label="Fecha" style={{ whiteSpace: 'nowrap' }}>{fmtDateTime(r.created_at)}</td>
+                    <td data-label="Administrador">{r.admin_email ?? <span className="muted">cuenta eliminada</span>}</td>
+                    <td data-label="Acción">{AUDIT_LABEL[r.action] ?? r.action}</td>
+                    <td data-label="Objetivo" className={styles.mono}>{r.target_type ? `${r.target_type}:${(r.target_id ?? '').slice(0, 8)}` : '—'}</td>
+                    <td data-label="Detalle" style={{ overflowWrap: 'anywhere' }}>{describeDetail(r)}</td>
                   </tr>
                 ))}
                 {rows.length === 0 && <tr><td colSpan={5} className="muted">Todavía no hay acciones registradas.</td></tr>}

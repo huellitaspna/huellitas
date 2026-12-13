@@ -49,14 +49,14 @@ export default function AdminQr() {
               <tbody>
                 {rows.map((q) => (
                   <tr key={q.id}>
-                    <td className={styles.mono}>{q.code_hint}</td>
-                    <td><span className={`badge ${QR_BADGE[q.status]}`}>{QR_LABEL[q.status]}</span>{q.status_reason && <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>{q.status_reason}</div>}</td>
-                    <td>{q.species} · {STATUS_LABEL[q.animal_status]}</td>
-                    <td>{q.owner_name}</td>
-                    <td>{q.scans_30d}</td>
-                    <td>{q.locations_30d}</td>
-                    <td>{fmtDate(q.created_at)}</td>
-                    <td>
+                    <td data-label="Código" className={styles.mono}>{q.code_hint}</td>
+                    <td data-label="Estado"><span className={`badge ${QR_BADGE[q.status]}`}>{QR_LABEL[q.status]}</span>{q.status_reason && <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>{q.status_reason}</div>}</td>
+                    <td data-label="Animal">{q.species} · {STATUS_LABEL[q.animal_status]}</td>
+                    <td data-label="Responsable">{q.owner_name}</td>
+                    <td data-label="Escaneos 30 d">{q.scans_30d}</td>
+                    <td data-label="Ubicaciones 30 d">{q.locations_30d}</td>
+                    <td data-label="Creado">{fmtDate(q.created_at)}</td>
+                    <td data-label="Acción">
                       {q.status === 'replaced' ? <span className="muted">—</span> : acting === q.id ? (
                         <ReasonForm max={200}
                           title={q.status === 'active' ? 'Suspender este código' : 'Restaurar este código'}

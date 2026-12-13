@@ -20,5 +20,11 @@
   --radius: 22px;
   --radius-sm: 14px;
   --shadow: 0 8px 22px rgba(38, 57, 26, 0.12);
+  /* Escala de espaciado: se adapta sola al ancho de pantalla */
+  --gutter: clamp(16px, 4.5vw, 32px);       /* margen lateral de la página */
+  --section-gap: clamp(40px, 8vw, 80px);    /* separación entre secciones grandes */
+  --card-pad: clamp(16px, 4vw, 24px);       /* relleno interno de tarjetas */
+  --header-h: 60px;
+  --bottom-nav-h: 64px;
   --font: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }

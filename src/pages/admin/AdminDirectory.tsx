@@ -158,11 +158,11 @@ export default function AdminDirectory() {
               <tbody>
                 {rows.map((a) => (
                   <tr key={a.id}>
-                    <td><strong>{a.business_name}</strong><div className="muted" style={{ fontSize: 13 }}>{a.category_name}{a.ships_nationwide ? ' · envía a todo el país' : ''}</div>{a.admin_note && <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>📝 {a.admin_note}</div>}</td>
-                    <td>{a.city}, {a.province}<div className="muted" style={{ fontSize: 13 }}>CP {a.postal_code}</div></td>
-                    <td><span className={`badge ${STATE_BADGE[a.state]}`}>{STATE_LABEL[a.state]}</span><div style={{ marginTop: 4 }}>{fmtDate(a.valid_until)}</div>
+                    <td data-label="Aviso"><strong>{a.business_name}</strong><div className="muted" style={{ fontSize: 13 }}>{a.category_name}{a.ships_nationwide ? ' · envía a todo el país' : ''}</div>{a.admin_note && <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>📝 {a.admin_note}</div>}</td>
+                    <td data-label="Ubicación">{a.city}, {a.province}<div className="muted" style={{ fontSize: 13 }}>CP {a.postal_code}</div></td>
+                    <td data-label="Vigencia"><span className={`badge ${STATE_BADGE[a.state]}`}>{STATE_LABEL[a.state]}</span><div style={{ marginTop: 4 }}>{fmtDate(a.valid_until)}</div>
                       {a.state === 'live' || a.state === 'expiring' ? <div className="muted" style={{ fontSize: 12 }}>{a.days_left === 0 ? 'vence hoy' : `quedan ${a.days_left} d`}</div> : null}</td>
-                    <td>
+                    <td data-label="Acciones">
                       {confirmDel === a.id ? (
                         <div className="row"><span>¿Eliminar?</span><Button variant="danger-solid" small onClick={() => remove(a)}>Sí, eliminar</Button><Button variant="secondary" small onClick={() => setConfirmDel(null)}>No</Button></div>
                       ) : (

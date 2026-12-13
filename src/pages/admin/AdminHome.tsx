@@ -26,7 +26,7 @@ export default function AdminHome() {
       <div className={styles.head}>
         <div>
           <h1>Resumen</h1>
-          <p className="muted" style={{ margin: 0, fontSize: 14 }}>Solo totales: no se muestran nombres ni datos de las fichas. Actualizado {fmtDateTime(s.generated_at)}.</p>
+          <p className="muted" style={{ margin: 0, fontSize: 14 }}>Solo totales: no se muestran nombres ni datos de las fichas. Actualizado el {fmtDateTime(s.generated_at)}</p>
         </div>
         <Button variant="secondary" small onClick={reload} loading={loading}>Actualizar</Button>
       </div>

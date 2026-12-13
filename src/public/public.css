@@ -3,8 +3,8 @@
 body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: var(--ink); background: var(--sage-50); line-height: 1.5; -webkit-text-size-adjust: 100%; }
 a { color: var(--olive-800); }
 .state { text-align: center; padding: 64px 16px; color: var(--muted); }
-.sheet { max-width: 560px; margin: 0 auto; padding: 0 0 40px; display: flex; flex-direction: column; gap: 14px; }
-.sheet > :not(.banner):not(.photo) { margin-left: 16px; margin-right: 16px; }
+.sheet { max-width: 560px; margin: 0 auto; padding: 0 0 calc(40px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; }
+.sheet > :not(.banner):not(.photo) { margin-left: max(16px, env(safe-area-inset-left)); margin-right: max(16px, env(safe-area-inset-right)); }
 
 .banner { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; text-align: center; color: #fff; font-size: 15px; }
 .banner strong { font-size: 17px; letter-spacing: .02em; }
@@ -59,3 +59,11 @@ a { color: var(--olive-800); }
 .msg p { margin: 0; color: var(--muted); }
 [hidden] { display: none !important; }
 @media (prefers-reduced-motion: no-preference) { .btn { transition: transform .1s; } .btn:active { transform: translateY(1px); } }
+
+/* Pantalla ancha: la ficha es una tarjeta centrada, con esquinas redondeadas */
+@media (min-width: 700px) {
+  .sheet { margin-top: 28px; padding-bottom: 56px; }
+  .banner, .photo-main, .photo-empty { border-radius: 22px; }
+  .banner, .photo { margin-left: 16px; margin-right: 16px; }
+}
+@media (max-width: 380px) { .phone-actions { flex-direction: column; } .head h1 { font-size: 30px; } }

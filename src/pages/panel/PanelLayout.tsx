@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Button, LinkButton, Logo } from '../../components/ui';
 import { BellIcon, PawIcon, PhoneIcon, UserIcon } from '../../components/Icons';
 import { countUnreadNotifications } from '../../lib/api';
@@ -20,6 +21,7 @@ export default function PanelLayout() {
   const { pathname } = useLocation();
   const [unread, setUnread] = useState(0);
   const [tick, setTick] = useState(0);
+  const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => {
     const bump = () => setTick((t) => t + 1);
     window.addEventListener(NOTIFICATIONS_CHANGED, bump);
@@ -30,12 +32,24 @@ export default function PanelLayout() {
     countUnreadNotifications().then((n) => { if (active) setUnread(n); }).catch(() => {});
     return () => { active = false; };
   }, [pathname, tick]);
+  useEffect(() => { setMenuOpen(false); }, [pathname]);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuOpen(false); };
+    const onDoc = (e: MouseEvent) => { if (!(e.target as HTMLElement).closest('[data-usermenu]')) setMenuOpen(false); };
+    window.addEventListener('keydown', onKey);
+    document.addEventListener('click', onDoc);
+    return () => { window.removeEventListener('keydown', onKey); document.removeEventListener('click', onDoc); };
+  }, [menuOpen]);
+  const doSignOut = async () => { await signOut(); navigate('/', { replace: true }); };
+  const wide = pathname === '/panel'; // el listado usa todo el ancho; el resto, una columna centrada
+  const initial = (fullName ?? '?').trim().charAt(0).toUpperCase() || '?';
   const badge = (to: string) => (to === '/panel/avisos' && unread > 0 ? <span className={styles.badgeDot} aria-label={`${unread} sin leer`}>{unread > 9 ? '9+' : unread}</span> : null);
   return (
     <div className={styles.shell}>
       <header className={styles.top}>
         <div className={`container ${styles.topBar}`}>
-          <Logo to="/panel" />
+          <Logo />
           <nav className={styles.deskNav} aria-label="Panel">
             {LINKS.map((l) => (
               <NavLink key={l.to} to={l.to} end={l.end} className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ''}`}>
@@ -43,14 +57,28 @@ export default function PanelLayout() {
               </NavLink>
             ))}
           </nav>
-          <div className="row" style={{ gap: 10 }}>
+
+          <div className={`row ${styles.deskOnly}`} style={{ gap: 8 }}>
             {fullName && <span className={styles.who}>Hola, {fullName.split(' ')[0]}</span>}
+            <LinkButton to="/panel/soporte" variant="ghost" small>Soporte</LinkButton>
             {isAdmin && <LinkButton to="/admin" variant="secondary" small>Administración</LinkButton>}
-            <Button variant="secondary" small onClick={async () => { await signOut(); navigate('/', { replace: true }); }}>Salir</Button>
+            <Button variant="secondary" small onClick={doSignOut}>Salir</Button>
+          </div>
+
+          <div className={styles.userMenu} data-usermenu>
+            <button type="button" className={styles.avatar} aria-haspopup="menu" aria-expanded={menuOpen} aria-label="Menú de la cuenta" onClick={() => setMenuOpen((o) => !o)}>{initial}</button>
+            {menuOpen && (
+              <div className={styles.popover} role="menu" aria-label="Cuenta">
+                {fullName && <div className={styles.popHello}>Hola, {fullName.split(' ')[0]}</div>}
+                <Link role="menuitem" to="/panel/soporte" className={styles.popItem}>Soporte</Link>
+                {isAdmin && <Link role="menuitem" to="/admin" className={styles.popItem}>Administración</Link>}
+                <button role="menuitem" type="button" className={styles.popItem} onClick={doSignOut}>Cerrar sesión</button>
+              </div>
+            )}
           </div>
         </div>
       </header>
-      <main className={`container ${styles.main}`}><Outlet /></main>
+      <main className={`container ${styles.main}${wide ? '' : ' ' + styles.narrow}`}><Outlet /></main>
       <nav className={styles.bottomNav} aria-label="Panel (móvil)">
         {LINKS.map((l) => (
           <NavLink key={l.to} to={l.to} end={l.end} className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ''}`}>

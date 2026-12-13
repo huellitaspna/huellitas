@@ -85,9 +85,10 @@ export function StatusBadge({ status }: { status: AnimalStatus }) {
   return <span className={`badge badge-${status}`}>{STATUS_LABEL[status].toUpperCase()}</span>;
 }
 
-export function Logo({ to = '/' }: { to?: string }) {
+/** El logo siempre lleva a la página principal, haya o no sesión iniciada. */
+export function Logo() {
   return (
-    <Link to={to} aria-label="HUELLA, ir al inicio" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: 'var(--olive-900)', fontWeight: 800, fontSize: 20, letterSpacing: '.02em' }}>
+    <Link to="/" aria-label="HUELLA, ir a la página principal" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, minHeight: 44, textDecoration: 'none', color: 'var(--olive-900)', fontWeight: 800, fontSize: 20, letterSpacing: '.02em', flex: 'none' }}>
       <span style={{ width: 38, height: 38, borderRadius: 12, background: 'linear-gradient(135deg,var(--olive-700),var(--olive-500))', color: '#fff', display: 'grid', placeItems: 'center' }}>
         <PawIcon size={22} />
       </span>

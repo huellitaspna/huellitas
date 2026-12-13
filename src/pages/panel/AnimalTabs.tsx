@@ -127,7 +127,7 @@ export function ContactTab({ animalId }: { animalId: string }) {
       {chosen.size === 0 && <Alert>Sin un teléfono visible, quien lo encuentre no podrá contactarte.</Alert>}
       <div className="row">
         <Button loading={busy} onClick={() => run(async () => { await setPublicPhones(animalId, [...chosen]); current.reload(); setSelected(null); })}>Guardar</Button>
-        <Link to="/panel/telefonos">Administrar mis teléfonos</Link>
+        <Link className="btn btn-secondary" to="/panel/telefonos">Administrar mis teléfonos</Link>
       </div>
     </div>
   );

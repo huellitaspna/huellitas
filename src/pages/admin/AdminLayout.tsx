@@ -1,5 +1,5 @@
-import { NavLink, Outlet } from 'react-router-dom';
-import { Link } from 'react-router-dom';
+import { Link, NavLink, Outlet } from 'react-router-dom';
+import { Logo } from '../../components/ui';
 import styles from './Admin.module.css';
 
 const LINKS = [
@@ -18,13 +18,15 @@ export default function AdminLayout() {
     <div className={styles.shell}>
       <header className={styles.top}>
         <div className={`container ${styles.topBar}`}>
-          <span className={styles.brand}>HUELLA <span className={styles.tag}>ADMIN</span></span>
+          <div className={styles.brand}><Logo /><span className={styles.tag}>ADMIN</span></div>
+          <Link to="/panel" className={styles.back}>← Mi panel</Link>
+        </div>
+        <div className={`container ${styles.navRow}`}>
           <nav className={styles.nav} aria-label="Administración">
             {LINKS.map((l) => (
               <NavLink key={l.to} to={l.to} end={l.end} className={({ isActive }) => (isActive ? styles.active : undefined)}>{l.label}</NavLink>
             ))}
           </nav>
-          <Link to="/panel" className={styles.back}>← Mi panel</Link>
         </div>
       </header>
       <main className={`container ${styles.main}`}><Outlet /></main>

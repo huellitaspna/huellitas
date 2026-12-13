@@ -53,13 +53,13 @@ export default function AdminUsers() {
                   const protectedRow = u.is_admin || u.id === user?.id;
                   return (
                     <tr key={u.id}>
-                      <td><strong>{u.full_name}</strong>{u.is_admin && <> <span className="badge badge-found">ADMIN</span></>}</td>
-                      <td>{u.email}</td>
-                      <td><span className={`badge ${u.account_status === 'active' ? 'badge-active' : 'badge-lost'}`}>{u.account_status === 'active' ? 'ACTIVA' : 'SUSPENDIDA'}</span></td>
-                      <td>{u.animals_count}</td>
-                      <td>{fmtDate(u.created_at)}</td>
-                      <td>{u.last_sign_in_at ? fmtDateTime(u.last_sign_in_at) : '—'}</td>
-                      <td>
+                      <td data-label="Nombre"><strong>{u.full_name}</strong>{u.is_admin && <> <span className="badge badge-found">ADMIN</span></>}</td>
+                      <td data-label="Correo">{u.email}</td>
+                      <td data-label="Estado"><span className={`badge ${u.account_status === 'active' ? 'badge-active' : 'badge-lost'}`}>{u.account_status === 'active' ? 'ACTIVA' : 'SUSPENDIDA'}</span></td>
+                      <td data-label="Animales">{u.animals_count}</td>
+                      <td data-label="Alta">{fmtDate(u.created_at)}</td>
+                      <td data-label="Último ingreso">{u.last_sign_in_at ? fmtDateTime(u.last_sign_in_at) : '—'}</td>
+                      <td data-label="Acción">
                         {protectedRow ? <span className="muted">—</span> : acting === u.id ? (
                           <ReasonForm
                             title={u.account_status === 'active' ? `Suspender la cuenta de ${u.full_name}` : `Reactivar la cuenta de ${u.full_name}`}

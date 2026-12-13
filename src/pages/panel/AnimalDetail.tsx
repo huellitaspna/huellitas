@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { deleteAnimal, getAnimal, listSpecies } from '../../lib/api';
 import { useLoad } from '../../lib/useLoad';
@@ -26,6 +26,8 @@ export default function AnimalDetail() {
   const [params, setParams] = useSearchParams();
   const tab = TABS.find((t) => t.id === params.get('tab'))?.id ?? 'datos';
   const animal = useLoad(() => getAnimal(id), [id]);
+  // En celular las pestañas se deslizan: la activa queda siempre a la vista.
+  useEffect(() => { document.getElementById(`tab-${tab}`)?.scrollIntoView({ inline: 'center', block: 'nearest' }); }, [tab, animal.data?.id]);
   const species = useLoad(listSpecies, []);
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);

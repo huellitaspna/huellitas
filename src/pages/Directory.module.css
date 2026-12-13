@@ -1,12 +1,17 @@
-.page { padding-top: 32px; display: flex; flex-direction: column; gap: 20px; }
-.hero h1 { margin: 0 0 6px; font-size: clamp(28px, 5vw, 40px); }
-.hero p { margin: 0; color: var(--muted); font-size: 18px; max-width: 640px; }
+.page { padding-top: clamp(20px, 4vw, 36px); display: flex; flex-direction: column; gap: clamp(14px, 3vw, 20px); }
+.hero h1 { margin: 0 0 6px; font-size: clamp(28px, 6vw, 40px); }
+.hero p { margin: 0; color: var(--muted); font-size: clamp(16px, 3.6vw, 18px); max-width: 640px; }
 .filters { display: flex; flex-direction: column; gap: 18px; }
 .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-.chipBtn { border: 1.5px solid var(--border-strong); background: #fff; color: var(--olive-900); border-radius: 999px; padding: 8px 14px; font: 600 14px var(--font); cursor: pointer; min-height: 40px; }
+.chipBtn { flex: none; border: 1.5px solid var(--border-strong); background: #fff; color: var(--olive-900); border-radius: 999px; padding: 8px 14px; font: 600 14px var(--font); cursor: pointer; min-height: 44px; white-space: nowrap; }
 .chipBtn[aria-pressed='true'] { background: var(--olive-800); border-color: var(--olive-800); color: #fff; }
+/* Celular: las opciones van en una sola fila deslizable (ocupan poco alto) */
+@media (max-width: 700px) {
+  .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--card-pad) * -1); padding: 2px var(--card-pad) 4px; }
+  .chips::-webkit-scrollbar { display: none; }
+}
 .count { color: var(--muted); font-weight: 600; min-height: 1.4em; }
-.list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+.list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 12px; }
 .sub { margin: 8px 0 12px; font-size: 22px; }
 .empty { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
 .note { color: var(--muted); font-size: 14px; border-top: 1px solid var(--border); padding-top: 16px; }

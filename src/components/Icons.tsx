@@ -42,3 +42,9 @@ export const BellIcon = ({ size = 24, ...p }: P) => (
 export const PinIcon = ({ size = 24, ...p }: P) => (
   <svg {...base(size)} {...p}><path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z" /><circle cx="12" cy="10" r="2.5" /></svg>
 );
+export const MenuIcon = ({ size = 24, ...p }: P) => (
+  <svg {...base(size)} {...p}><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+);
+export const CloseIcon = ({ size = 24, ...p }: P) => (
+  <svg {...base(size)} {...p}><path d="M6 6l12 12M18 6L6 18" /></svg>
+);

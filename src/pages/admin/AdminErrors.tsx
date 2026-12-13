@@ -30,7 +30,7 @@ export default function AdminErrors() {
               <thead><tr><th>Fecha</th><th>Origen</th><th>Mensaje</th></tr></thead>
               <tbody>
                 {data.rows.map((r) => (
-                  <tr key={r.id}><td style={{ whiteSpace: 'nowrap' }}>{fmtDateTime(r.occurred_at)}</td><td className={styles.mono}>{r.source}</td><td style={{ overflowWrap: 'anywhere' }}>{r.message}</td></tr>
+                  <tr key={r.id}><td data-label="Fecha" style={{ whiteSpace: 'nowrap' }}>{fmtDateTime(r.occurred_at)}</td><td data-label="Origen" className={styles.mono}>{r.source}</td><td data-label="Mensaje" style={{ overflowWrap: 'anywhere' }}>{r.message}</td></tr>
                 ))}
                 {data.rows.length === 0 && <tr><td colSpan={3} className="muted">Sin errores registrados. 🎉</td></tr>}
               </tbody>

@@ -1,4 +1,4 @@
-.card { display: flex; flex-direction: column; gap: 10px; padding: 18px; }
+.card { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .head { display: flex; gap: 14px; align-items: center; }
 .logo { width: 56px; height: 56px; border-radius: 14px; object-fit: cover; border: 1px solid var(--border); background: #fff; flex: none; }
 .logoEmpty { width: 56px; height: 56px; border-radius: 14px; background: var(--sage-100); color: var(--olive-700); display: grid; place-items: center; flex: none; }
@@ -14,4 +14,6 @@
 .services { font-size: 14px; color: var(--muted); }
 .addr { font-size: 14px; color: var(--muted); display: flex; gap: 6px; align-items: flex-start; }
 .addr svg { flex: none; margin-top: 2px; }
-.actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 6px; }
+.actions :global(.btn) { width: 100%; padding-inline: 10px; }
+@media (min-width: 640px) { .actions { display: flex; flex-wrap: wrap; } .actions :global(.btn) { width: auto; padding-inline: 16px; } }
