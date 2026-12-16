@@ -11,6 +11,7 @@ const LINKS = [
   { to: '/admin/errores', end: false, label: 'Errores' },
   { to: '/admin/auditoria', end: false, label: 'Auditoría' },
   { to: '/admin/parametros', end: false, label: 'Parámetros' },
+  { to: '/guia', end: false, label: 'Ver guía pública ↗' },
 ];
 
 export default function AdminLayout() {

@@ -1,6 +1,8 @@
 import { SiteFooter, SiteHeader } from '../components/SiteChrome';
 import { LinkButton } from '../components/ui';
-import { ChatIcon, HeartIcon, IdIcon, PawIcon, PhoneIcon, QrIcon, ShieldIcon } from '../components/Icons';
+import { ChatIcon, HeartIcon, ShieldIcon } from '../components/Icons';
+import { HeroArt } from '../components/HeroArt';
+import { HowRegister, HowScan, HowTag } from '../components/illustrations';
 import styles from './Landing.module.css';
 
 const ANCHORS = [
@@ -10,9 +12,9 @@ const ANCHORS = [
 ];
 
 const STEPS = [
-  { icon: <IdIcon size={28} />, title: '1. Registrá su ficha', text: 'Completá su nombre y especie, y sumá una foto si querés. Durante el alta elegís qué teléfonos se muestran; después podés agregar datos de salud y cuidados.' },
-  { icon: <QrIcon size={28} />, title: '2. Obtené su QR', text: 'Al terminar el alta, el QR aparece en su ficha. Descargalo en PNG o SVG e imprimilo, o llevalo a grabar en una chapita, medalla o colgante.' },
-  { icon: <PhoneIcon size={28} />, title: '3. Facilitá el contacto', text: 'Quien lo encuentre escanea el código con la cámara del celular, sin instalar nada, y te llama o te escribe por WhatsApp.' },
+  { art: <HowRegister />, title: '1. Registrá su ficha', text: 'Completá su nombre y especie, y sumá una foto si querés. Durante el alta elegís qué teléfonos se muestran; después podés agregar datos de salud y cuidados.' },
+  { art: <HowTag />, title: '2. Obtené su QR', text: 'Al terminar el alta, el QR aparece en su ficha. Descargalo en PNG o SVG e imprimilo, o llevalo a grabar en una chapita, medalla o colgante.' },
+  { art: <HowScan />, title: '3. Facilitá el contacto', text: 'Quien lo encuentre escanea el código con la cámara del celular, sin instalar nada, y te llama o te escribe por WhatsApp.' },
 ];
 
 const BENEFITS = [
@@ -53,14 +55,7 @@ export default function Landing() {
                 <span className="chip">Sin suscripción</span><span className="chip">Sin instalar apps</span><span className="chip">100% gratis</span>
               </div>
             </div>
-            <div className={styles.collage} aria-hidden="true">
-              <div className={`${styles.tile} ${styles.tMain}`}><PawIcon size={96} /><span>Tu mascota</span></div>
-              <div className={`${styles.tile} ${styles.tA}`}><PawIcon size={44} /></div>
-              <div className={`${styles.tile} ${styles.tB}`}><PawIcon size={40} /></div>
-              <div className={`${styles.tile} ${styles.tC}`}><PawIcon size={40} /></div>
-              <div className={`chip ${styles.floatChip}`}>Sin suscripción · 100% gratis</div>
-              <div className={`card ${styles.scanCard}`}><span className={styles.miniIcon}><QrIcon size={20} /></span><div><strong>Código QR único</strong><div className="muted">uno por cada animal</div></div></div>
-            </div>
+            <HeroArt />
           </div>
         </section>
 
@@ -70,10 +65,12 @@ export default function Landing() {
           <p className="muted">Tres pasos para proteger a cualquier animal, sin complicaciones.</p>
           <div className={styles.cards}>
             {STEPS.map((s) => (
-              <article key={s.title} className="card">
-                <div className={styles.icon}>{s.icon}</div>
-                <h3>{s.title}</h3>
-                <p className="muted">{s.text}</p>
+              <article key={s.title} className={`card ${styles.step}`}>
+                <div className={styles.stepArt} aria-hidden="true">{s.art}</div>
+                <div className={styles.stepBody}>
+                  <h3>{s.title}</h3>
+                  <p className="muted">{s.text}</p>
+                </div>
               </article>
             ))}
           </div>

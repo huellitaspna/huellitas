@@ -9,6 +9,7 @@
 .open { display: flex; }
 .link { display: flex; align-items: center; min-height: 52px; padding: 0 4px; background: none; border: 0; border-bottom: 1px solid var(--border); font: 600 17px var(--font); color: var(--olive-900); text-decoration: none; text-align: left; cursor: pointer; }
 .link:hover { color: var(--olive-600); }
+.link[aria-current='page'] { color: var(--olive-600); box-shadow: inset 3px 0 0 var(--olive-600); padding-left: 12px; }
 .cta { margin-top: 16px; min-height: 52px; font-size: 16px; }
 
 /* Pantalla ancha: navegación en línea */
@@ -17,6 +18,7 @@
   .nav { display: flex; position: static; flex-direction: row; align-items: center; gap: 4px; padding: 0; background: none; border: 0; box-shadow: none; max-height: none; overflow: visible; }
   .link { min-height: 44px; padding: 0 12px; border: 0; font-size: 15px; border-radius: 999px; }
   .link:hover { background: var(--sage-100); color: var(--olive-900); }
+  .link[aria-current='page'] { background: var(--sage-100); color: var(--olive-900); box-shadow: none; padding-left: 12px; }
   .cta { margin: 0 0 0 8px; min-height: 42px; font-size: 14px; }
 }
 

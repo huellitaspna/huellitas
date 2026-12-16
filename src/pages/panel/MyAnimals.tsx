@@ -30,7 +30,7 @@ export default function MyAnimals() {
           {data.map((a) => (
             <li key={a.id}>
               <Link to={`/panel/mascota/${a.id}`} className={`card ${styles.pet}`}>
-                <PetPhoto path={primaryPath(a.photos)} alt={a.name} size={68} />
+                <PetPhoto path={primaryPath(a.photos)} alt={a.name} size={68} species={a.species?.name_es} />
                 <div className={styles.petInfo}>
                   <div className={styles.petName}>{a.name}</div>
                   <div className="muted" style={{ fontSize: 14 }}>{a.species?.name_es}</div>

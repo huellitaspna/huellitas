@@ -2,17 +2,19 @@ import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Link } from 'react-router-dom';
 import { Button, LinkButton, Logo } from '../../components/ui';
-import { BellIcon, PawIcon, PhoneIcon, UserIcon } from '../../components/Icons';
+import { BellIcon, PawIcon, PhoneIcon, PinIcon, UserIcon } from '../../components/Icons';
+import { GUIDE_NAME } from '../../lib/directoryData';
 import { countUnreadNotifications } from '../../lib/api';
 import { NOTIFICATIONS_CHANGED } from './LocationsTab';
 import { useAuth } from '../../lib/auth';
 import styles from './Panel.module.css';
 
 const LINKS = [
-  { to: '/panel', end: true, label: 'Mascotas', icon: <PawIcon size={24} /> },
-  { to: '/panel/avisos', end: false, label: 'Avisos', icon: <BellIcon size={24} /> },
-  { to: '/panel/telefonos', end: false, label: 'Teléfonos', icon: <PhoneIcon size={24} /> },
-  { to: '/panel/cuenta', end: false, label: 'Cuenta', icon: <UserIcon size={24} /> },
+  { to: '/panel', end: true, label: 'Mascotas', short: 'Mascotas', icon: <PawIcon size={24} /> },
+  { to: '/panel/avisos', end: false, label: 'Avisos', short: 'Avisos', icon: <BellIcon size={24} /> },
+  { to: '/panel/telefonos', end: false, label: 'Teléfonos', short: 'Teléfonos', icon: <PhoneIcon size={24} /> },
+  { to: '/guia', end: false, label: GUIDE_NAME, short: 'Guía', icon: <PinIcon size={24} /> },
+  { to: '/panel/cuenta', end: false, label: 'Cuenta', short: 'Cuenta', icon: <UserIcon size={24} /> },
 ];
 
 export default function PanelLayout() {
@@ -70,6 +72,7 @@ export default function PanelLayout() {
             {menuOpen && (
               <div className={styles.popover} role="menu" aria-label="Cuenta">
                 {fullName && <div className={styles.popHello}>Hola, {fullName.split(' ')[0]}</div>}
+                <Link role="menuitem" to="/guia" className={styles.popItem}>{GUIDE_NAME}</Link>
                 <Link role="menuitem" to="/panel/soporte" className={styles.popItem}>Soporte</Link>
                 {isAdmin && <Link role="menuitem" to="/admin" className={styles.popItem}>Administración</Link>}
                 <button role="menuitem" type="button" className={styles.popItem} onClick={doSignOut}>Cerrar sesión</button>
@@ -82,7 +85,7 @@ export default function PanelLayout() {
       <nav className={styles.bottomNav} aria-label="Panel (móvil)">
         {LINKS.map((l) => (
           <NavLink key={l.to} to={l.to} end={l.end} className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ''}`}>
-            {l.icon}<span>{l.label}</span>{badge(l.to)}
+            {l.icon}<span>{l.short}</span>{badge(l.to)}
           </NavLink>
         ))}
       </nav>

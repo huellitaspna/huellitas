@@ -52,7 +52,7 @@ export default function AnimalDetail() {
       <p style={{ margin: 0 }}><Link to="/panel">← Mis mascotas</Link></p>
       {warnings?.map((w) => <div key={w} style={{ marginTop: 12 }}><Alert>{w} Podés reintentarlo desde esta pantalla.</Alert></div>)}
       <div className={styles.detailHead} style={{ marginTop: 14 }}>
-        <PetPhoto path={primaryPath(a.photos)} alt={a.name} size={84} radius={22} />
+        <PetPhoto path={primaryPath(a.photos)} alt={a.name} size={84} radius={22} species={a.species.name_es} />
         <div>
           <h1>{a.name}</h1>
           <div className="row" style={{ gap: 10 }}><span className="muted">{a.species.name_es}</span><StatusBadge status={a.status} /></div>
