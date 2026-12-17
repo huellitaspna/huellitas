@@ -1,4 +1,5 @@
-.card { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.card { display: flex; flex-direction: column; gap: 10px; min-width: 0; height: 100%; }
+.name, .desc, .services, .addr { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
 .head { display: flex; gap: 14px; align-items: center; }
 .logo { width: 56px; height: 56px; border-radius: 14px; object-fit: cover; border: 1px solid var(--border); background: #fff; flex: none; }
 .logoEmpty { width: 56px; height: 56px; border-radius: 14px; background: var(--sage-100); color: var(--olive-700); display: grid; place-items: center; flex: none; }
@@ -8,12 +9,11 @@
 .cat { background: var(--sage-100); color: var(--olive-900); }
 .ad { background: #fff; border: 1px solid var(--border-strong); color: var(--muted); }
 .nation { background: var(--olive-800); color: #fff; }
-.name { margin: 0; font-size: 20px; overflow-wrap: anywhere; }
+.name { margin: 0; font-size: 20px; overflow-wrap: anywhere; -webkit-line-clamp: 2; line-clamp: 2; }
 .desc, .services, .addr { margin: 0; overflow-wrap: anywhere; }
-.desc { color: var(--ink); }
-.services { font-size: 14px; color: var(--muted); }
-.addr { font-size: 14px; color: var(--muted); display: flex; gap: 6px; align-items: flex-start; }
-.addr svg { flex: none; margin-top: 2px; }
-.actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 6px; }
+.desc { color: var(--ink); -webkit-line-clamp: 3; line-clamp: 3; }
+.services { font-size: 14px; color: var(--muted); -webkit-line-clamp: 2; line-clamp: 2; }
+.addr { font-size: 14px; color: var(--muted); -webkit-line-clamp: 2; line-clamp: 2; }
+.addr svg { vertical-align: -3px; margin-right: 4px; }
+.actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: auto; padding-top: 6px; }
 .actions :global(.btn) { width: 100%; padding-inline: 10px; }
-@media (min-width: 640px) { .actions { display: flex; flex-wrap: wrap; } .actions :global(.btn) { width: auto; padding-inline: 16px; } }

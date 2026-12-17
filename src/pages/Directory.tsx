@@ -75,6 +75,7 @@ export default function Directory() {
           <p>Encontrá en tu ciudad dónde grabar la chapita de tu mascota, comprar su alimento y otros servicios para animales.</p>
         </header>
 
+        <div className={styles.layout}>
         <section className={`card ${styles.filters}`} aria-label="Filtros">
           <PlaceSearch onPick={setPlace} />
           {hasPlace && (
@@ -106,6 +107,7 @@ export default function Directory() {
           )}
         </section>
 
+        <div className={styles.results}>
         <div role="status" aria-live="polite" className={styles.count}>
           {loading ? 'Buscando…' : error ? '' : `${total} ${total === 1 ? 'resultado' : 'resultados'}${catName ? ` en «${catName}»` : ''}${hasPlace ? ` para ${placeLabel(province, city, postal)}` : ''}`}
         </div>
@@ -129,6 +131,8 @@ export default function Directory() {
           </section>
         )}
         {items.length < total && <div style={{ textAlign: 'center' }}><Button variant="secondary" onClick={loadMore} loading={more}>Mostrar más</Button></div>}
+        </div>
+        </div>
 
         <aside className={styles.note} aria-label="Aviso sobre la publicidad">
           <p><strong>Publicidad.</strong> Los avisos son contenido pagado por cada emprendimiento. Huellitas no los recomienda ni se responsabiliza por sus productos, precios o servicios: consultá directamente con cada comercio.</p>
