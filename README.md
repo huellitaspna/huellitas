@@ -185,7 +185,7 @@ Sección pública (`/#/guia`) donde la gente encuentra dónde grabar la chapita,
 
 - **Búsqueda con sugerencias:** al escribir provincia, ciudad o código postal (4 números) se sugieren solo lugares que ya tienen avisos. Ignora tildes y mayúsculas (`parana` encuentra *Paraná*).
 - **Filtros:** provincia (las 24 jurisdicciones), ciudad, código postal y tipo de comercio.
-- **Diseño:** filtros a la izquierda y resultados al centro (3 tarjetas desde 1280 px, 2 desde 900 px, 1 en celular). Las tarjetas de una fila miden lo mismo: el texto largo se recorta y los botones quedan abajo.
+- **Diseño:** filtros a la izquierda y resultados al centro (2 tarjetas desde 900 px, 1 en celular; la cantidad de resultados va dentro del panel de filtros). Las tarjetas de una fila miden lo mismo: el texto largo se recorta y los botones quedan abajo.
 - **Tarjeta:** categoría, descripción, servicios, dirección, **Llamar**, **WhatsApp**, **Ver en el mapa** (Google Maps, por coordenadas si las cargaste o por dirección) y **Sitio web** (`nofollow sponsored`).
 - **Orden:** primero lo que coincide con el lugar elegido; después los que *envían a todo el país*. Dentro de cada grupo el orden rota en cada visita, para que ningún aviso quede siempre primero.
 - **Cobro manual:** cada aviso tiene «Vigente hasta». Al vencer deja de mostrarse solo. Se renueva con un clic (+1 mes, +3, +12) y se puede pausar sin perder datos. La nota interna (por ejemplo «pagó por transferencia») **nunca** se publica ni se copia a la auditoría.

@@ -77,6 +77,9 @@ export default function Directory() {
 
         <div className={styles.layout}>
         <section className={`card ${styles.filters}`} aria-label="Filtros">
+        <div role="status" aria-live="polite" className={styles.count}>
+          {loading ? 'Buscando…' : error ? '' : `${total} ${total === 1 ? 'resultado' : 'resultados'}${catName ? ` en «${catName}»` : ''}${hasPlace ? ` para ${placeLabel(province, city, postal)}` : ''}`}
+        </div>
           <PlaceSearch onPick={setPlace} />
           {hasPlace && (
             <div className="row" style={{ gap: 8 }}>
@@ -108,9 +111,6 @@ export default function Directory() {
         </section>
 
         <div className={styles.results}>
-        <div role="status" aria-live="polite" className={styles.count}>
-          {loading ? 'Buscando…' : error ? '' : `${total} ${total === 1 ? 'resultado' : 'resultados'}${catName ? ` en «${catName}»` : ''}${hasPlace ? ` para ${placeLabel(province, city, postal)}` : ''}`}
-        </div>
 
         {error === 'rate_limited' && <Alert kind="error">Hiciste muchas consultas seguidas. Esperá un minuto y probá de nuevo.</Alert>}
         {error === 'error' && <Alert kind="error">No pudimos cargar la guía. Revisá tu conexión e intentá de nuevo.</Alert>}

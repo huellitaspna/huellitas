@@ -17,11 +17,11 @@
   .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--card-pad) * -1); padding: 2px var(--card-pad) 4px; }
   .chips::-webkit-scrollbar { display: none; }
 }
-.count { color: var(--muted); font-weight: 600; min-height: 1.4em; }
-/* 1 columna en celular, 2 desde 900 px y 3 desde 1280 px; las tarjetas de una fila miden lo mismo */
+.count { color: var(--olive-900); font-weight: 800; font-size: 17px; }
+.count:empty { display: none; }
+/* 1 columna en celular y 2 desde 900 px; las tarjetas de una fila miden lo mismo */
 .list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: stretch; }
 @media (min-width: 900px) { .list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1280px) { .list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .sub { margin: 8px 0 12px; font-size: 22px; }
 .empty { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
 .note { color: var(--muted); font-size: 14px; border-top: 1px solid var(--border); padding-top: 16px; }
