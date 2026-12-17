@@ -16,18 +16,14 @@
 .popItem { display: flex; align-items: center; min-height: 48px; padding: 0 12px; border: 0; background: none; border-radius: 10px; font: 600 16px var(--font); color: var(--olive-900); text-decoration: none; text-align: left; cursor: pointer; }
 .popItem:hover { background: var(--sage-100); }
 
-.main { flex: 1; width: 100%; padding-top: clamp(20px, 4vw, 32px); padding-bottom: calc(var(--bottom-nav-h) + 32px + env(safe-area-inset-bottom)); }
+.main { flex: 1; width: 100%; padding-top: clamp(20px, 4vw, 32px); padding-bottom: 32px; }
 .narrow { max-width: 880px; }
 
-.bottomNav { display: flex; position: fixed; left: 0; right: 0; bottom: 0; height: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: #fff; border-top: 1px solid var(--border); justify-content: space-around; align-items: stretch; z-index: 40; }
-.bottomNav a { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12px; font-weight: 700; text-decoration: none; color: var(--muted); min-width: 0; }
-.bottomNav a.active { color: var(--olive-900); }
-.bottomNav a.active::before { content: ''; position: absolute; top: 0; left: 28%; right: 28%; height: 3px; border-radius: 0 0 3px 3px; background: var(--olive-600); }
 
 @media (min-width: 1000px) {
   .deskNav { display: flex; }
   .deskOnly { display: flex; }
-  .userMenu, .bottomNav { display: none; }
+  .userMenu { display: none; }
   .main { padding-bottom: 64px; }
 }
 
@@ -61,6 +57,5 @@
 .qrBox { display: flex; gap: 20px 24px; align-items: center; flex-wrap: wrap; background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: var(--card-pad); }
 .qrImg { border-radius: 12px; border: 1px solid var(--border); background: #fff; width: min(220px, 100%); height: auto; aspect-ratio: 1; }
 @media (max-width: 560px) { .qrBox { flex-direction: column; align-items: stretch; text-align: center; } .qrImg { align-self: center; } }
-.badgeDot { position: absolute; top: 6px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--danger); color: #fff; font-size: 11px; font-weight: 800; display: grid; place-items: center; }
 .navItem { position: relative; }
 .badgeInline { margin-left: 6px; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--danger); color: #fff; font-size: 11px; font-weight: 800; display: inline-grid; place-items: center; }

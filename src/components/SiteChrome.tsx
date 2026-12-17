@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Logo, LinkButton } from './ui';
+import BottomNav from './BottomNav';
 import { CloseIcon, MenuIcon } from './Icons';
 import { useAuth } from '../lib/auth';
 import { GUIDE_NAME } from '../lib/directoryData';
@@ -50,6 +51,7 @@ export function SiteHeader({ anchors = SECTIONS, onAnchor }: { anchors?: NavAnch
   }, [open]);
 
   return (
+    <>
     <header className={styles.header}>
       <div className={`container ${styles.bar}`}>
         <Logo />
@@ -72,6 +74,8 @@ export function SiteHeader({ anchors = SECTIONS, onAnchor }: { anchors?: NavAnch
         </nav>
       </div>
     </header>
+    <BottomNav />
+    </>
   );
 }
 

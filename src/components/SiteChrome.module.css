@@ -5,7 +5,7 @@
 .menuBtn { display: inline-grid; place-items: center; width: 48px; height: 48px; margin-right: -8px; border: 0; background: none; color: var(--olive-900); border-radius: 12px; cursor: pointer; }
 .menuBtn:hover { background: var(--sage-100); }
 .nav { display: none; position: absolute; top: 100%; left: 0; right: 0; background: #fff; border-bottom: 1px solid var(--border); box-shadow: 0 14px 24px rgba(38, 57, 26, .12);
-  flex-direction: column; padding: 8px var(--gutter) 20px; max-height: calc(100dvh - var(--header-h)); overflow-y: auto; }
+  flex-direction: column; padding: 8px var(--gutter) 20px; max-height: calc(100dvh - var(--header-h) - var(--bottom-nav-h)); overflow-y: auto; }
 .open { display: flex; }
 .link { display: flex; align-items: center; min-height: 52px; padding: 0 4px; background: none; border: 0; border-bottom: 1px solid var(--border); font: 600 17px var(--font); color: var(--olive-900); text-decoration: none; text-align: left; cursor: pointer; }
 .link:hover { color: var(--olive-600); }

@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { Logo } from '../../components/ui';
+import BottomNav from '../../components/BottomNav';
 import styles from './Admin.module.css';
 
 const LINKS = [
@@ -31,6 +32,7 @@ export default function AdminLayout() {
         </div>
       </header>
       <main className={`container ${styles.main}`}><Outlet /></main>
+      <BottomNav />
     </div>
   );
 }
