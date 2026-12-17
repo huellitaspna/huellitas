@@ -4,7 +4,7 @@
  * - Archivos con hash (/assets/*): caché primero (son inmutables).
  * - Todo lo que no sea del mismo origen (Supabase, funciones, fotos firmadas) NO se toca ni se guarda.
  */
-const VERSION = 'huellitas-v1';
+const VERSION = 'huellitas-v2';
 // Ruta base donde vive el service worker ('/' o '/repo/'): funciona en dominio propio y en subcarpeta.
 const BASE = new URL('./', self.location).pathname;
 const PAGES = `${VERSION}-pages`;

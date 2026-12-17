@@ -21,11 +21,17 @@ src/test/              pruebas (Vitest + Testing Library) con Supabase simulado
 public/robots.txt      Disallow: /a/
 ```
 
+## Menú móvil
+
+`src/components/BottomNav.tsx`: menú inferior (menos de 1000 px) que se muestra con sesión iniciada en el panel,
+la portada, la guía, las páginas legales y administración. Sin sesión no aparece.
+
 ## Logo
 
 Los archivos están en `public/icons/`: `logo.webp` (cabecera y pie; tamaños en `.logo` de `src/styles/ui.css`),
 `favicon.png`, `apple-touch-icon.png` y los tres iconos de la PWA. Al cambiarlos, subir `VERSION` en
 `public/sw.js` para que las apps ya instaladas descarten los anteriores.
+El fondo usa el mismo degradado que los botones (`--grad-primary`); si cambia ese color, regenerar los iconos.
 `icon.svg` (logo anterior) ya no se usa y se puede borrar.
 
 Después de cambiar el nombre hay que volver a desplegar las funciones (`./scripts/deploy-functions.sh`)
