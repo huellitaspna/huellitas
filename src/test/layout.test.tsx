@@ -67,9 +67,9 @@ describe('menú de la cabecera pública (celular)', () => {
     expect(onAnchor).toHaveBeenCalledWith('beneficios');
     expect(screen.getByRole('button', { name: 'Abrir menú' })).toHaveAttribute('aria-expanded', 'false');
   });
-  it('con sesión ofrece "Ir a mi panel"; sin sesión, iniciar sesión y crear cuenta', async () => {
+  it('con sesión ofrece "Mi panel"; sin sesión, iniciar sesión y crear cuenta', async () => {
     wrap('/', <SiteHeader />);
-    expect(await screen.findByRole('link', { name: 'Ir a mi panel' })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Mi panel' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Iniciar sesión' })).toBeNull();
     authMock.session = null;
     wrap('/', <SiteHeader />);

@@ -1,5 +1,5 @@
 /** Nombre provisorio de la sección: se cambia solo acá. */
-export const GUIDE_NAME = 'Guía de servicios';
+export const GUIDE_NAME = 'Servicios';
 
 /** Debe coincidir con ar_provinces() en la base (una prueba lo verifica). */
 export const PROVINCES = [

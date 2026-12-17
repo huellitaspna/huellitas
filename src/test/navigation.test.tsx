@@ -37,7 +37,7 @@ describe('las secciones de la portada se ofrecen en todas las páginas públicas
     app('/guia');
     const nav = within(screen.getByRole('navigation', { name: 'Principal' }));
     for (const name of ['Cómo funciona', 'Beneficios', 'Preguntas frecuentes']) expect(nav.getByRole('button', { name })).toBeInTheDocument();
-    expect(nav.getByRole('link', { name: 'Guía de servicios' })).toHaveAttribute('aria-current', 'page');
+    expect(nav.getByRole('link', { name: 'Servicios' })).toHaveAttribute('aria-current', 'page');
   });
   it('desde la guía, "Cómo funciona" vuelve a la portada y baja a esa sección', async () => {
     const spy = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {});
@@ -51,7 +51,7 @@ describe('las secciones de la portada se ofrecen en todas las páginas públicas
     app('/guia');
     const foot = within(screen.getByRole('contentinfo'));
     for (const name of ['Cómo funciona', 'Beneficios', 'Preguntas frecuentes']) expect(foot.getByRole('button', { name })).toBeInTheDocument();
-    expect(foot.getByRole('link', { name: 'Guía de servicios' })).toBeInTheDocument();
+    expect(foot.getByRole('link', { name: 'Servicios' })).toBeInTheDocument();
   });
 });
 
@@ -60,16 +60,16 @@ describe('acceso a la guía desde el panel y la administración', () => {
     authMock.session = { user: { id: 'u1', email: 'u@test.local' } };
     render(<MemoryRouter initialEntries={['/panel']}><AuthProvider><Routes><Route path="/panel" element={<PanelLayout />}><Route index element={<div>LISTA</div>} /></Route></Routes></AuthProvider></MemoryRouter>);
     await screen.findByText('LISTA');
-    const guide = screen.getAllByRole('link', { name: /Guía/ }).filter((a) => a.getAttribute('href') === '/guia');
+    const guide = screen.getAllByRole('link', { name: /Servicios/ }).filter((a) => a.getAttribute('href') === '/guia');
     expect(guide.length).toBeGreaterThanOrEqual(2); // barra de escritorio + barra inferior
     await userEvent.click(screen.getByRole('button', { name: 'Menú de la cuenta' }));
-    expect(within(screen.getByRole('menu')).getByRole('menuitem', { name: 'Guía de servicios' })).toHaveAttribute('href', '/guia');
+    expect(within(screen.getByRole('menu')).getByRole('menuitem', { name: 'Servicios' })).toHaveAttribute('href', '/guia');
   });
   it('la administración enlaza a la guía pública', async () => {
     authMock.session = { user: { id: 'u1', email: 'u@test.local' } };
     render(<MemoryRouter initialEntries={['/admin']}><AuthProvider><Routes><Route path="/admin" element={<AdminLayout />}><Route index element={<div>RESUMEN</div>} /></Route></Routes></AuthProvider></MemoryRouter>);
     await screen.findByText('RESUMEN');
-    expect(screen.getByRole('link', { name: /Ver guía pública/ })).toHaveAttribute('href', '/guia');
+    expect(screen.getByRole('link', { name: /Ver sección pública/ })).toHaveAttribute('href', '/guia');
   });
 });
 

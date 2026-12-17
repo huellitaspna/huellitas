@@ -1,12 +1,12 @@
 # Plataforma universal de identificación animal (QR)
 
-Estado: **Etapas 1-5 completadas** más la **Guía de servicios**. Siguiente: Etapa 6 (pruebas finales y puesta en producción).
+Estado: **Etapas 1-5 completadas** más **Servicios**. Siguiente: Etapa 6 (pruebas finales y puesta en producción).
 
 ## Estructura
 
 ```
 supabase/migrations/   0001 fundamentos · 0002 tablas · 0003 funciones/triggers · 0004 RLS y permisos
-                       0005 storage · 0006 datos de referencia · 0007 ficha pública y límites de uso · 0008 administración · 0009 guía de servicios
+                       0005 storage · 0006 datos de referencia · 0007 ficha pública y límites de uso · 0008 administración · 0009 servicios
 supabase/functions/    public-profile y share-location (Edge Functions públicas) + _shared
 scripts/               deploy-functions.sh
 a/index.html           página de la ficha pública (se publica en /a/)
@@ -20,6 +20,11 @@ src/test/              pruebas (Vitest + Testing Library) con Supabase simulado
 .github/workflows/     despliegue automático a GitHub Pages
 public/robots.txt      Disallow: /a/
 ```
+
+## Tipografía
+
+Títulos en Nunito y texto en DM Sans (variables `--font-head` y `--font` en `src/styles/tokens.css`; se cargan desde Google Fonts en `index.html`).
+La ficha pública del QR usa la fuente del sistema para cargar liviana y sin pedidos externos.
 
 ## Menú móvil
 
@@ -179,19 +184,19 @@ La ruta base se aplica a los archivos, a los enlaces de los correos de verificac
 > **Importante:** mientras uses `github.io`, la pestaña QR avisa en rojo que la dirección es provisoria. **No imprimas chapitas** hasta tener el dominio definitivo y la variable `VITE_PUBLIC_BASE_URL` cargada.
 > `robots.txt` solo funciona en la raíz de un dominio; en una subcarpeta, la ficha pública se protege con su etiqueta `noindex`.
 
-## Guía de servicios (incluido)
+## Servicios (incluido)
 
 Sección pública (`/#/guia`) donde la gente encuentra dónde grabar la chapita, comprar alimento y otros servicios para animales. Es **publicidad**: se marca así en cada aviso.
 
 - **Búsqueda con sugerencias:** al escribir provincia, ciudad o código postal (4 números) se sugieren solo lugares que ya tienen avisos. Ignora tildes y mayúsculas (`parana` encuentra *Paraná*).
 - **Filtros:** provincia (las 24 jurisdicciones), ciudad, código postal y tipo de comercio.
-- **Diseño:** filtros a la izquierda y resultados al centro (2 tarjetas desde 900 px, 1 en celular; la cantidad de resultados va dentro del panel de filtros). Las tarjetas de una fila miden lo mismo: el texto largo se recorta y los botones quedan abajo.
+- **Diseño:** barra de filtros arriba (buscador, cantidad de resultados, provincias y tipos) y debajo las tarjetas: 1 en celular, 2 desde 700 px y 3 desde 1100 px (para dejar solo 2, quitar la regla de 1100 px en `Directory.module.css`). Las tarjetas de una fila miden lo mismo: el texto largo se recorta y los botones quedan abajo. 
 - **Tarjeta:** categoría, descripción, servicios, dirección, **Llamar**, **WhatsApp**, **Ver en el mapa** (Google Maps, por coordenadas si las cargaste o por dirección) y **Sitio web** (`nofollow sponsored`).
 - **Orden:** primero lo que coincide con el lugar elegido; después los que *envían a todo el país*. Dentro de cada grupo el orden rota en cada visita, para que ningún aviso quede siempre primero.
 - **Cobro manual:** cada aviso tiene «Vigente hasta». Al vencer deja de mostrarse solo. Se renueva con un clic (+1 mes, +3, +12) y se puede pausar sin perder datos. La nota interna (por ejemplo «pagó por transferencia») **nunca** se publica ni se copia a la auditoría.
 - **Administración:** `/#/admin/guia`. El resumen del panel muestra vigentes, por vencer (7 días), vencidos y pausados.
 - **Categorías:** chapitas y grabados, forrajerías, peluquerías y estética, guarderías y hoteles, paseadores y adiestramiento, tiendas y accesorios, otros. *(No se incluyeron veterinarias: tu documento original excluía un directorio veterinario; se puede agregar si lo decidís.)*
-- **Nombre de la sección:** provisorio, «Guía de servicios». Se cambia en un solo lugar: `GUIDE_NAME` en `src/lib/directoryData.ts`.
+- **Nombre de la sección:** «Servicios». Se cambia en un solo lugar: `GUIDE_NAME` en `src/lib/directoryData.ts`.
 - **Seguridad:** el público consulta solo a través de la función `directory` (con límite de consultas); no puede leer las tablas. Los logos van a un bucket público de solo lectura donde únicamente escriben administradores.
 
 ### Puesta en marcha

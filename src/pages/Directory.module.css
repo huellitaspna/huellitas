@@ -1,14 +1,12 @@
 .page { padding-top: clamp(20px, 4vw, 36px); display: flex; flex-direction: column; gap: clamp(14px, 3vw, 20px); }
 .hero h1 { margin: 0 0 6px; font-size: clamp(28px, 6vw, 40px); }
 .hero p { margin: 0; color: var(--muted); font-size: clamp(16px, 3.6vw, 18px); max-width: 640px; }
-.layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
-.results { display: flex; flex-direction: column; gap: clamp(14px, 3vw, 20px); min-width: 0; }
 .filters { display: flex; flex-direction: column; gap: 18px; }
-/* Pantalla ancha: filtros a la izquierda (fijos al desplazarse) y resultados al centro */
-@media (min-width: 900px) {
-  .layout { grid-template-columns: 250px minmax(0, 1fr); gap: 24px; }
-  .filters { position: sticky; top: calc(var(--header-h) + 16px); max-height: calc(100dvh - var(--header-h) - 32px); overflow-y: auto; }
-}
+.filterTop { display: flex; flex-direction: column; gap: 12px; }
+.search { width: 100%; max-width: 460px; }
+@media (min-width: 700px) { .filterTop { flex-direction: row; align-items: flex-start; justify-content: space-between; gap: 24px; } .count { padding-top: 26px; text-align: right; } }
+.groups { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+@media (min-width: 900px) { .groups { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; } }
 .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
 .chipBtn { flex: none; border: 1.5px solid var(--border-strong); background: #fff; color: var(--olive-900); border-radius: 999px; padding: 8px 14px; font: 600 14px var(--font); cursor: pointer; min-height: 44px; white-space: nowrap; }
 .chipBtn[aria-pressed='true'] { background: var(--olive-800); border-color: var(--olive-800); color: #fff; }
@@ -19,9 +17,10 @@
 }
 .count { color: var(--olive-900); font-weight: 800; font-size: 17px; }
 .count:empty { display: none; }
-/* 1 columna en celular y 2 desde 900 px; las tarjetas de una fila miden lo mismo */
+/* 1 columna en celular, 2 desde 700 px y 3 desde 1100 px; las tarjetas de una fila miden lo mismo */
 .list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: stretch; }
-@media (min-width: 900px) { .list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 700px) { .list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .sub { margin: 8px 0 12px; font-size: 22px; }
 .empty { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
 .note { color: var(--muted); font-size: 14px; border-top: 1px solid var(--border); padding-top: 16px; }

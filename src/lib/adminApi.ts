@@ -73,9 +73,9 @@ export const AUDIT_LABEL: Record<string, string> = {
   'qr.restore': 'Restauró un código QR',
   'ticket.update': 'Actualizó una solicitud de soporte',
   'setting.update': 'Cambió un parámetro',
-  'ad.create': 'Creó un aviso de la guía',
-  'ad.update': 'Editó un aviso de la guía',
-  'ad.delete': 'Eliminó un aviso de la guía',
+  'ad.create': 'Creó un aviso de Servicios',
+  'ad.update': 'Editó un aviso de Servicios',
+  'ad.delete': 'Eliminó un aviso de Servicios',
 };
 
 // ---------- Errores del sistema (lectura directa: la política solo lo permite a administradores) ----------
@@ -108,7 +108,7 @@ export async function listSettings(): Promise<SettingRow[]> {
 }
 export const updateSetting = (key: string, value: number) => rpc<void>('admin_update_setting', { p_key: key, p_value: value });
 
-// ---------- Guía de servicios ----------
+// ---------- Servicios ----------
 export type AdState = 'active' | 'expiring' | 'expired' | 'paused';
 export const listAds = (state: AdState | '', category: string, search: string, limit: number, offset: number) =>
   rpc<AdminAd[]>('admin_list_ads', { p_state: state || null, p_category: category || null, p_search: search.trim() || null, p_limit: limit, p_offset: offset });

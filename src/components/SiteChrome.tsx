@@ -64,7 +64,7 @@ export function SiteHeader({ anchors = SECTIONS, onAnchor }: { anchors?: NavAnch
           ))}
           <Link to="/guia" className={styles.link} aria-current={pathname === '/guia' ? 'page' : undefined}>{GUIDE_NAME}</Link>
           {session ? (
-            <LinkButton to="/panel" small className={styles.cta}>Ir a mi panel</LinkButton>
+            <LinkButton to="/panel" small className={styles.cta}>Mi panel</LinkButton>
           ) : (
             <>
               <Link to="/login" className={styles.link}>Iniciar sesión</Link>

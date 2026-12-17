@@ -11,7 +11,7 @@ export const PANEL_LINKS = [
   { to: '/panel', end: true, label: 'Mascotas', short: 'Mascotas', icon: <PawIcon size={24} /> },
   { to: '/panel/avisos', end: false, label: 'Avisos', short: 'Avisos', icon: <BellIcon size={24} /> },
   { to: '/panel/telefonos', end: false, label: 'Teléfonos', short: 'Teléfonos', icon: <PhoneIcon size={24} /> },
-  { to: '/guia', end: false, label: GUIDE_NAME, short: 'Guía', icon: <PinIcon size={24} /> },
+  { to: '/guia', end: false, label: GUIDE_NAME, short: 'Servicios', icon: <PinIcon size={24} /> },
   { to: '/panel/cuenta', end: false, label: 'Cuenta', short: 'Cuenta', icon: <UserIcon size={24} /> },
 ];
 

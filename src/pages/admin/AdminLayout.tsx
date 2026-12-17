@@ -7,12 +7,12 @@ const LINKS = [
   { to: '/admin', end: true, label: 'Resumen' },
   { to: '/admin/usuarios', end: false, label: 'Usuarios' },
   { to: '/admin/qr', end: false, label: 'Códigos QR' },
-  { to: '/admin/guia', end: false, label: 'Guía' },
+  { to: '/admin/guia', end: false, label: 'Servicios' },
   { to: '/admin/soporte', end: false, label: 'Soporte' },
   { to: '/admin/errores', end: false, label: 'Errores' },
   { to: '/admin/auditoria', end: false, label: 'Auditoría' },
   { to: '/admin/parametros', end: false, label: 'Parámetros' },
-  { to: '/guia', end: false, label: 'Ver guía pública ↗' },
+  { to: '/guia', end: false, label: 'Ver sección pública ↗' },
 ];
 
 export default function AdminLayout() {

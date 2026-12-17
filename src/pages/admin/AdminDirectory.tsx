@@ -153,7 +153,7 @@ export default function AdminDirectory() {
         <>
           <div className={styles.tableWrap}>
             <table className={styles.table}>
-              <caption className="sr-only">Avisos de la guía</caption>
+              <caption className="sr-only">Avisos de Servicios</caption>
               <thead><tr><th>Aviso</th><th>Ubicación</th><th>Vigencia</th><th>Acciones</th></tr></thead>
               <tbody>
                 {rows.map((a) => (

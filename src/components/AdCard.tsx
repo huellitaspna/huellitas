@@ -11,25 +11,25 @@ export function AdCard({ ad }: { ad: DirectoryAd }) {
     <article className={`card ${styles.card}`} aria-label={ad.name}>
       <div className={styles.head}>
         {ad.logo_url
-          ? <img className={styles.logo} src={ad.logo_url} alt={`Logo de ${ad.name}`} loading="lazy" width={56} height={56} />
-          : <span className={styles.logoEmpty} aria-hidden="true"><PawIcon size={26} /></span>}
+          ? <img className={styles.logo} src={ad.logo_url} alt={`Logo de ${ad.name}`} loading="lazy" width={52} height={52} />
+          : <span className={styles.logoEmpty} aria-hidden="true"><PawIcon size={24} /></span>}
         <div className={styles.titles}>
-          <div className={styles.tags}>
-            <span className={styles.cat}>{ad.category_name}</span>
-            <span className={styles.ad}>Publicidad</span>
-            {ad.ships_nationwide && <span className={styles.nation}>Envía a todo el país</span>}
-          </div>
+          <p className={styles.cat}>{ad.category_name}</p>
           <h3 className={styles.name}>{ad.name}</h3>
         </div>
+        <span className={styles.ad}>Publicidad</span>
       </div>
       {ad.description && <p className={styles.desc}>{ad.description}</p>}
       {ad.services && <p className={styles.services}><strong>Servicios:</strong> {ad.services}</p>}
+      {ad.ships_nationwide && <p className={styles.nation}>Envía a todo el país</p>}
       <p className={styles.addr}><PinIcon size={16} aria-hidden="true" /> {ad.address}, {ad.city}, {ad.province} · CP {ad.postal_code}</p>
       <div className={styles.actions}>
         <a className="btn btn-primary btn-sm" href={`tel:${ad.phone}`}><PhoneIcon size={18} /> Llamar</a>
         {ad.whatsapp && <a className="btn btn-dark btn-sm" href={`https://wa.me/${ad.phone.replace(/^\+/, '')}?text=${waText}`} target="_blank" rel="noopener noreferrer"><ChatIcon size={18} /> WhatsApp</a>}
-        <a className="btn btn-secondary btn-sm" href={mapsUrl(ad)} target="_blank" rel="noopener noreferrer"><PinIcon size={18} /> Ver en el mapa</a>
-        {safeWebsite && <a className="btn btn-ghost btn-sm" href={safeWebsite} target="_blank" rel="noopener noreferrer nofollow sponsored">Sitio web</a>}
+      </div>
+      <div className={styles.links}>
+        <a href={mapsUrl(ad)} target="_blank" rel="noopener noreferrer"><PinIcon size={16} /> Ver en el mapa</a>
+        {safeWebsite && <a href={safeWebsite} target="_blank" rel="noopener noreferrer nofollow sponsored">Sitio web</a>}
       </div>
     </article>
   );

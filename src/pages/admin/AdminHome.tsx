@@ -91,8 +91,8 @@ export default function AdminHome() {
         </section>
 
         {guide.data && (
-          <section className={`card ${styles.stat}`} aria-label="Guía de servicios">
-            <h2>Guía de servicios</h2>
+          <section className={`card ${styles.stat}`} aria-label="Servicios">
+            <h2>Servicios</h2>
             <div className={styles.big}>{fmtNum(guide.data.live)}</div>
             <div className={styles.sub}>avisos vigentes</div>
             <div className={styles.kv}><span><Link to="/admin/guia?estado=expiring">Por vencer (7 días)</Link></span><b>{fmtNum(guide.data.expiring_7d)}</b></div>

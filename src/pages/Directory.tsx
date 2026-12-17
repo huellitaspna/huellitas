@@ -75,45 +75,46 @@ export default function Directory() {
           <p>Encontrá en tu ciudad dónde grabar la chapita de tu mascota, comprar su alimento y otros servicios para animales.</p>
         </header>
 
-        <div className={styles.layout}>
         <section className={`card ${styles.filters}`} aria-label="Filtros">
-        <div role="status" aria-live="polite" className={styles.count}>
-          {loading ? 'Buscando…' : error ? '' : `${total} ${total === 1 ? 'resultado' : 'resultados'}${catName ? ` en «${catName}»` : ''}${hasPlace ? ` para ${placeLabel(province, city, postal)}` : ''}`}
-        </div>
-          <PlaceSearch onPick={setPlace} />
+          <div className={styles.filterTop}>
+            <div className={styles.search}><PlaceSearch onPick={setPlace} /></div>
+            <div role="status" aria-live="polite" className={styles.count}>
+              {loading ? 'Buscando…' : error ? '' : `${total} ${total === 1 ? 'resultado' : 'resultados'}${catName ? ` en «${catName}»` : ''}${hasPlace ? ` para ${placeLabel(province, city, postal)}` : ''}`}
+            </div>
+          </div>
           {hasPlace && (
             <div className="row" style={{ gap: 8 }}>
               <span className="chip" data-testid="place-chip">{placeLabel(province, city, postal)}</span>
               <Button variant="ghost" small onClick={() => setPlace(null)} aria-label="Quitar el lugar elegido">Quitar ✕</Button>
             </div>
           )}
-          {!hasPlace && facets && facets.provinces.length > 0 && (
-            <div>
-              <span className="field-label">Provincias con avisos</span>
-              <div className={styles.chips}>
-                {facets.provinces.map((p) => (
-                  <button key={p.name} type="button" className={styles.chipBtn} onClick={() => setPlace({ province: p.name, city: null, postal: null, label: p.name })}>{p.name} <span className="muted">({p.count})</span></button>
-                ))}
+          <div className={styles.groups}>
+            {!hasPlace && facets && facets.provinces.length > 0 && (
+              <div>
+                <span className="field-label">Provincias con avisos</span>
+                <div className={styles.chips}>
+                  {facets.provinces.map((p) => (
+                    <button key={p.name} type="button" className={styles.chipBtn} onClick={() => setPlace({ province: p.name, city: null, postal: null, label: p.name })}>{p.name} <span className="muted">({p.count})</span></button>
+                  ))}
+                </div>
               </div>
-            </div>
-          )}
-          {facets && (
-            <div>
-              <span className="field-label">Tipo de comercio o servicio</span>
-              <div className={styles.chips}>
-                <button type="button" className={styles.chipBtn} aria-pressed={!category} onClick={() => update({ categoria: null })}>Todos</button>
-                {facets.categories.filter((c) => c.count > 0 || c.slug === category).map((c) => (
-                  <button key={c.slug} type="button" className={styles.chipBtn} aria-pressed={category === c.slug} onClick={() => update({ categoria: c.slug })}>{c.name}</button>
-                ))}
+            )}
+            {facets && (
+              <div>
+                <span className="field-label">Tipo de comercio o servicio</span>
+                <div className={styles.chips}>
+                  <button type="button" className={styles.chipBtn} aria-pressed={!category} onClick={() => update({ categoria: null })}>Todos</button>
+                  {facets.categories.filter((c) => c.count > 0 || c.slug === category).map((c) => (
+                    <button key={c.slug} type="button" className={styles.chipBtn} aria-pressed={category === c.slug} onClick={() => update({ categoria: c.slug })}>{c.name}</button>
+                  ))}
+                </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </section>
 
-        <div className={styles.results}>
-
         {error === 'rate_limited' && <Alert kind="error">Hiciste muchas consultas seguidas. Esperá un minuto y probá de nuevo.</Alert>}
-        {error === 'error' && <Alert kind="error">No pudimos cargar la guía. Revisá tu conexión e intentá de nuevo.</Alert>}
+        {error === 'error' && <Alert kind="error">No pudimos cargar los servicios. Revisá tu conexión e intentá de nuevo.</Alert>}
 
         {!loading && !error && total === 0 && (
           <div className={`card ${styles.empty}`}>
@@ -131,8 +132,6 @@ export default function Directory() {
           </section>
         )}
         {items.length < total && <div style={{ textAlign: 'center' }}><Button variant="secondary" onClick={loadMore} loading={more}>Mostrar más</Button></div>}
-        </div>
-        </div>
 
         <aside className={styles.note} aria-label="Aviso sobre la publicidad">
           <p><strong>Publicidad.</strong> Los avisos son contenido pagado por cada emprendimiento. Huellitas no los recomienda ni se responsabiliza por sus productos, precios o servicios: consultá directamente con cada comercio.</p>

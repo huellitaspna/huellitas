@@ -1,7 +1,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-tap-highlight-color: transparent; }
 body { margin: 0; font-family: var(--font); color: var(--ink); background: var(--sage-50); line-height: 1.5; overflow-wrap: break-word; }
-h1, h2, h3 { line-height: 1.15; letter-spacing: -0.01em; }
+h1, h2, h3 { font-family: var(--font-head); font-weight: 700; line-height: 1.15; letter-spacing: 0; }
 a { color: var(--olive-800); }
 img { max-width: 100%; }
 :focus-visible { outline: 3px solid var(--olive-500); outline-offset: 2px; }
@@ -102,7 +102,7 @@ img { max-width: 100%; }
 }
 
 /* Logo de la cabecera y el pie: crece con el ancho de pantalla */
-.logo { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; flex: none; text-decoration: none; color: var(--olive-900); font-weight: 800; font-size: 18px; letter-spacing: .02em; }
+.logo { font-family: var(--font-head); display: inline-flex; align-items: center; gap: 8px; min-height: 44px; flex: none; text-decoration: none; color: var(--olive-900); font-weight: 800; font-size: 18px; letter-spacing: .02em; }
 .logo img { width: 36px; height: 36px; flex: none; }
 @media (min-width: 600px) { .logo { gap: 10px; font-size: 20px; } .logo img { width: 40px; height: 40px; } }
 @media (min-width: 900px) { .logo img { width: 44px; height: 44px; } }
