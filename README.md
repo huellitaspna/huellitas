@@ -15,11 +15,21 @@ supabase/tests/        rls.test.sql (pruebas de seguridad) · run_local.sh · su
 src/lib/               supabase (cliente), api (acceso a datos), auth, validation, labels, errors, image
 src/components/        ui (botones/campos), AnimalForm, PhoneForm, PhotoManager, PetPhoto, Turnstile, SiteChrome
 src/pages/             Landing, Legal, auth/* (login, registro, verificar, recuperar, restablecer), panel/*
-src/styles/            tokens.css (colores HUELLA) y ui.css (componentes base); CSS Modules por pantalla
+src/styles/            tokens.css (colores Huellitas) y ui.css (componentes base); CSS Modules por pantalla
 src/test/              pruebas (Vitest + Testing Library) con Supabase simulado
 .github/workflows/     despliegue automático a GitHub Pages
 public/robots.txt      Disallow: /a/
 ```
+
+## Logo
+
+Los archivos están en `public/icons/`: `logo.webp` (cabecera y pie; tamaños en `.logo` de `src/styles/ui.css`),
+`favicon.png`, `apple-touch-icon.png` y los tres iconos de la PWA. Al cambiarlos, subir `VERSION` en
+`public/sw.js` para que las apps ya instaladas descarten los anteriores.
+`icon.svg` (logo anterior) ya no se usa y se puede borrar.
+
+Después de cambiar el nombre hay que volver a desplegar las funciones (`./scripts/deploy-functions.sh`)
+para que el correo de aviso diga «Huellitas».
 
 ## Puesta en marcha
 
@@ -65,7 +75,7 @@ Regla: **toda migración nueva debe pasar este test antes de aplicarse.** Las fu
 
 ## Etapa 3 · Interfaz (incluido)
 
-- **Landing** según la maqueta aprobada (HUELLA): cómo funciona, beneficios, especies, preguntas frecuentes, llamado a la acción.
+- **Landing** según la maqueta aprobada (Huellitas): cómo funciona, beneficios, especies, preguntas frecuentes, llamado a la acción.
 - **Autenticación:** registro con verificación de correo, inicio/cierre de sesión, recuperación y cambio de contraseña, captcha Turnstile opcional.
 - **Panel:** mis mascotas, alta en 2 pasos, ficha con pestañas (datos y fotos, salud y cuidados por especie, contacto visible, estado con historial), eliminación con confirmación, teléfonos y cuenta.
 - **Fotos:** se reducen y recomprimen en el navegador (WebP, sin metadatos EXIF) y se guardan en el bucket privado; se muestran con URL firmadas.

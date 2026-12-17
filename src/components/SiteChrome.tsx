@@ -100,7 +100,7 @@ export function SiteFooter({ onAnchor }: { onAnchor?: (id: string) => void }) {
           <Link to="/terminos" className={styles.flink}>Términos de uso</Link>
         </div>
       </div>
-      <div className={`container muted ${styles.copy}`}>© {new Date().getFullYear()} HUELLA. Todos los derechos reservados.</div>
+      <div className={`container muted ${styles.copy}`}>© {new Date().getFullYear()} Huellitas. Todos los derechos reservados.</div>
     </footer>
   );
 }

@@ -41,7 +41,7 @@ function contactBlock(p: PublicProfile): HTMLElement {
     return sec;
   }
   for (const ph of valid) {
-    const msg = encodeURIComponent(`Hola, encontré a ${p.name} (escaneé su código QR de HUELLA).`);
+    const msg = encodeURIComponent(`Hola, encontré a ${p.name} (escaneé su código QR de Huellitas).`);
     const card = h('div', { class: 'phone' },
       h('div', { class: 'phone-num' }, ph.phone, ph.label ? h('span', { class: 'muted' }, ` · ${ph.label}`) : null),
       h('div', { class: 'phone-actions' },
@@ -121,7 +121,7 @@ export function renderProfile(p: PublicProfile, homeUrl: string): { root: HTMLEl
     traitsBlock(p),
     h('p', { class: 'owner' }, 'Responsable: ', h('strong', {}, p.owner_name)),
     shareSlot,
-    h('footer', { class: 'foot' }, 'Ficha de identificación · ', h('a', { href: homeUrl }, 'HUELLA')),
+    h('footer', { class: 'foot' }, 'Ficha de identificación · ', h('a', { href: homeUrl }, 'Huellitas')),
   );
   return { root, shareSlot };
 }

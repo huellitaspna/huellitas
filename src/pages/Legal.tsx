@@ -28,7 +28,7 @@ export default function Legal() {
         ) : (
           <div className="stack" style={{ marginTop: 24 }}>
             <h1>Términos de uso</h1>
-            <p>HUELLA es un servicio gratuito de identificación de animales mediante códigos QR y contacto con su responsable.</p>
+            <p>Huellitas es un servicio gratuito de identificación de animales mediante códigos QR y contacto con su responsable.</p>
             <h2>Tu responsabilidad</h2>
             <p>Sos responsable de que los datos que cargues sean verdaderos y estén actualizados, y de mantener segura tu contraseña. El código QR es un identificador de acceso público: no lo uses como contraseña.</p>
             <h2>Alcance del servicio</h2>

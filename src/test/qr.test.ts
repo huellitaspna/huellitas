@@ -63,8 +63,8 @@ describe('imagen del QR', () => {
 
 describe('nombre de archivo', () => {
   it('queda seguro y sin acentos', () => {
-    expect(safeFilename('Luna Ñandú!')).toBe('huella-qr-luna-nandu');
-    expect(safeFilename('../../etc/passwd')).toBe('huella-qr-etc-passwd');
-    expect(safeFilename('***')).toBe('huella-qr-mascota');
+    expect(safeFilename('Luna Ñandú!')).toBe('huellitas-qr-luna-nandu');
+    expect(safeFilename('../../etc/passwd')).toBe('huellitas-qr-etc-passwd');
+    expect(safeFilename('***')).toBe('huellitas-qr-mascota');
   });
 });

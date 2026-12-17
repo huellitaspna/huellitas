@@ -25,7 +25,7 @@ export const AD_CATEGORIES = [
  */
 export function advertiseLink(raw: string | undefined = import.meta.env.VITE_ADVERTISE_CONTACT): { href: string; label: string } | null {
   const v = (raw ?? '').trim();
-  if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return { href: `mailto:${v}?subject=${encodeURIComponent('Quiero publicar mi emprendimiento en HUELLA')}`, label: v };
-  if (/^\+[1-9][0-9]{7,14}$/.test(v)) return { href: `https://wa.me/${v.slice(1)}?text=${encodeURIComponent('Hola, quiero publicar mi emprendimiento en HUELLA.')}`, label: 'WhatsApp' };
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return { href: `mailto:${v}?subject=${encodeURIComponent('Quiero publicar mi emprendimiento en Huellitas')}`, label: v };
+  if (/^\+[1-9][0-9]{7,14}$/.test(v)) return { href: `https://wa.me/${v.slice(1)}?text=${encodeURIComponent('Hola, quiero publicar mi emprendimiento en Huellitas.')}`, label: 'WhatsApp' };
   return null;
 }

@@ -44,8 +44,8 @@ async function notify(r: ShareResult): Promise<void> {
       from: mailFrom,
       to: [to],
       subject: `Alguien compartió una ubicación de ${name}`,
-      text: `Alguien escaneó el QR de ${name} y compartió dónde lo encontró.\n\nIngresá a tu panel para verla: ${link}\n\n— HUELLA`,
-      html: `<p>Alguien escaneó el QR de <strong>${esc(name)}</strong> y compartió dónde lo encontró.</p><p><a href="${link}">Ver la ubicación en mi panel</a></p><p>— HUELLA</p>`,
+      text: `Alguien escaneó el QR de ${name} y compartió dónde lo encontró.\n\nIngresá a tu panel para verla: ${link}\n\n— Huellitas`,
+      html: `<p>Alguien escaneó el QR de <strong>${esc(name)}</strong> y compartió dónde lo encontró.</p><p><a href="${link}">Ver la ubicación en mi panel</a></p><p>— Huellitas</p>`,
     }),
   });
   if (res.ok && r.notification_id) {

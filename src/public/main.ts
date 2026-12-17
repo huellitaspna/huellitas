@@ -31,7 +31,7 @@ async function load() {
   if (res.kind === 'rate_limited') return message('Demasiadas consultas', 'Esperá un minuto y volvé a intentar.', load);
   if (res.kind === 'error') return message('No pudimos cargar la ficha', 'Revisá tu conexión e intentá de nuevo.', load);
 
-  document.title = `${res.profile.name} · HUELLA`;
+  document.title = `${res.profile.name} · Huellitas`;
   const { root, shareSlot } = renderProfile(res.profile, `${location.origin}${import.meta.env.BASE_URL}`);
   show(root);
   if (shareSlot) mountShare(shareSlot, { getPosition, submit: (p) => submitLocation(code, p), captcha: makeCaptcha() });

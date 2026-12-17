@@ -1,6 +1,5 @@
 import { useId, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { Link, type LinkProps } from 'react-router-dom';
-import { PawIcon } from './Icons';
 import { STATUS_LABEL } from '../lib/labels';
 import type { AnimalStatus } from '../types';
 
@@ -88,11 +87,9 @@ export function StatusBadge({ status }: { status: AnimalStatus }) {
 /** El logo siempre lleva a la página principal, haya o no sesión iniciada. */
 export function Logo() {
   return (
-    <Link to="/" aria-label="HUELLA, ir a la página principal" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, minHeight: 44, textDecoration: 'none', color: 'var(--olive-900)', fontWeight: 800, fontSize: 20, letterSpacing: '.02em', flex: 'none' }}>
-      <span style={{ width: 38, height: 38, borderRadius: 12, background: 'linear-gradient(135deg,var(--olive-700),var(--olive-500))', color: '#fff', display: 'grid', placeItems: 'center' }}>
-        <PawIcon size={22} />
-      </span>
-      HUELLA
+    <Link to="/" aria-label="Huellitas, ir a la página principal" className="logo">
+      <img src={`${import.meta.env.BASE_URL}icons/logo.webp`} alt="" width={40} height={40} />
+      Huellitas
     </Link>
   );
 }

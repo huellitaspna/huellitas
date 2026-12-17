@@ -5,7 +5,7 @@ import styles from './AdCard.module.css';
 
 /** Tarjeta de aviso. Todo texto entra por React (escapado); el sitio web solo se abre si es https. */
 export function AdCard({ ad }: { ad: DirectoryAd }) {
-  const waText = encodeURIComponent('Hola, vi tu aviso en HUELLA.');
+  const waText = encodeURIComponent('Hola, vi tu aviso en Huellitas.');
   const safeWebsite = ad.website && /^https:\/\/\S+$/.test(ad.website) ? ad.website : null;
   return (
     <article className={`card ${styles.card}`} aria-label={ad.name}>

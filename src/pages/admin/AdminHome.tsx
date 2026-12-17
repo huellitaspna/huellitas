@@ -62,7 +62,7 @@ export default function AdminHome() {
           <div className={styles.sub}>en total</div>
           <Row label="Últimos 7 días" value={s.reunions_declared.d7} />
           <Row label="Últimos 30 días" value={s.reunions_declared.d30} />
-          <p className={styles.note}>Lo informa cada responsable al pasar a su animal de «perdido» a «activo» o «encontrado». HUELLA no verifica devoluciones.</p>
+          <p className={styles.note}>Lo informa cada responsable al pasar a su animal de «perdido» a «activo» o «encontrado». Huellitas no verifica devoluciones.</p>
         </section>
 
         <section className={`card ${styles.stat}`} aria-label="Códigos QR">

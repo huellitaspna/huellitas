@@ -5,7 +5,7 @@ import { humanizeError } from '../../lib/errors';
 import { Alert, Button, PageLoader } from '../../components/ui';
 import { PinIcon } from '../../components/Icons';
 
-export const NOTIFICATIONS_CHANGED = 'huella:notifications-changed';
+export const NOTIFICATIONS_CHANGED = 'huellitas:notifications-changed';
 const fmt = (iso: string) => new Date(iso).toLocaleString('es-AR', { dateStyle: 'medium', timeStyle: 'short' });
 const mapUrl = (lat: number, lng: number) => `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
 

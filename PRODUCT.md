@@ -13,7 +13,7 @@ web
 
 ## Product Purpose
 
-HUELLA facilita el contacto y la coordinación para que un animal encontrado pueda volver con su responsable. La ficha se consulta desde un código QR y permite compartir la ubicación de forma voluntaria, sin exponer información privada innecesaria.
+Huellitas facilita el contacto y la coordinación para que un animal encontrado pueda volver con su responsable. La ficha se consulta desde un código QR y permite compartir la ubicación de forma voluntaria, sin exponer información privada innecesaria.
 
 ## Positioning
 

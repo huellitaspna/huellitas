@@ -1,6 +1,6 @@
 {
-  "name": "HUELLA · Identificación animal con QR",
-  "short_name": "HUELLA",
+  "name": "Huellitas · Identificación animal con QR",
+  "short_name": "Huellitas",
   "description": "Registrá a tus animales y generá su código QR de identificación.",
   "lang": "es",
   "start_url": "./#/panel",

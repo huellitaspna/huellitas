@@ -48,4 +48,4 @@ export function downloadSvg(svg: string, filename: string) {
 }
 
 export const safeFilename = (name: string) =>
-  `huella-qr-${name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'mascota'}`;
+  `huellitas-qr-${name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'mascota'}`;

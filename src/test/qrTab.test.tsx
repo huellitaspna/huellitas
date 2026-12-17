@@ -16,7 +16,7 @@ vi.mock('../lib/qr', () => ({
   publicBaseUrl: vi.fn(() => 'https://huella.example'),
   qrPngDataUrl: vi.fn(),
   qrSvg: vi.fn(() => Promise.resolve('<svg />')),
-  safeFilename: vi.fn(() => 'huella-qr-luna'),
+  safeFilename: vi.fn(() => 'huellitas-qr-luna'),
   svgToDataUri: vi.fn(() => 'data:image/svg+xml,'),
 }));
 

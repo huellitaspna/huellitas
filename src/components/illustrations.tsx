@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-/* Ilustraciones vectoriales de HUELLA (estilo plano, paleta oliva). Son decorativas: llevan aria-hidden. */
+/* Ilustraciones vectoriales de Huellitas (estilo plano, paleta oliva). Son decorativas: llevan aria-hidden. */
 const C = { dark: '#26391A', olive: '#3F5B2A', mid: '#5B7A33', light: '#7E9A45', sage: '#E4ECD3', sage50: '#F3F6EC', line: '#C5D4A8', skin: '#F0C8A4' };
 
 /** Mini código QR para la chapita. */

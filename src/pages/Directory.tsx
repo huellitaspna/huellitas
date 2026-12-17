@@ -131,7 +131,7 @@ export default function Directory() {
         {items.length < total && <div style={{ textAlign: 'center' }}><Button variant="secondary" onClick={loadMore} loading={more}>Mostrar más</Button></div>}
 
         <aside className={styles.note} aria-label="Aviso sobre la publicidad">
-          <p><strong>Publicidad.</strong> Los avisos son contenido pagado por cada emprendimiento. HUELLA no los recomienda ni se responsabiliza por sus productos, precios o servicios: consultá directamente con cada comercio.</p>
+          <p><strong>Publicidad.</strong> Los avisos son contenido pagado por cada emprendimiento. Huellitas no los recomienda ni se responsabiliza por sus productos, precios o servicios: consultá directamente con cada comercio.</p>
           {contact && <p>¿Tenés un emprendimiento relacionado con animales? <a href={contact.href} target="_blank" rel="noopener noreferrer">Escribinos por {contact.label === 'WhatsApp' ? 'WhatsApp' : contact.label}</a> y publicá tu aviso.</p>}
         </aside>
       </main>
